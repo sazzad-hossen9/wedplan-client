@@ -26,24 +26,35 @@ export function VendorOverviewClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadStats() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiRequest<VendorStats>("/stats/vendor");
-      setStats(res.data);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load vendor stats.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    void loadStats();
-  }, []);
+    let active = true;
+    apiRequest<VendorStats>("/stats/vendor")
+      .then((res) => {
+        if (!active) return;
+        setStats(res.data);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error ? err.message : "Failed to load vendor stats.",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadTick]);
+
+  function retryLoad() {
+    setLoading(true);
+    setError(null);
+    setReloadTick((t) => t + 1);
+  }
 
   if (loading) {
     return (
@@ -68,7 +79,7 @@ export function VendorOverviewClient() {
         </p>
         <Button
           type="button"
-          onClick={() => void loadStats()}
+          onClick={retryLoad}
           className="mt-4 bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
         >
           Retry
@@ -256,3 +267,4 @@ export function VendorOverviewClient() {
     </div>
   );
 }
+

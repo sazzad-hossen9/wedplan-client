@@ -1,4 +1,4 @@
-import type { ServiceCategory, UserRole } from "@/types";
+import type { ServiceCategory } from "@/types";
 
 export const SERVICE_CATEGORIES: Array<{
   name: ServiceCategory;
@@ -94,3 +94,4 @@ export function getInitials(name?: string | null): string {
   const parts = name.trim().split(/\s+/).slice(0, 2);
   return parts.map((p) => p[0]?.toUpperCase() || "").join("") || "WP";
 }
+

@@ -24,24 +24,35 @@ export function CustomerOverviewClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadStats() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiRequest<CustomerStats>("/stats/customer");
-      setStats(res.data);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load dashboard stats.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    void loadStats();
-  }, []);
+    let active = true;
+    apiRequest<CustomerStats>("/stats/customer")
+      .then((res) => {
+        if (!active) return;
+        setStats(res.data);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error ? err.message : "Failed to load dashboard stats.",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadTick]);
+
+  function retryLoad() {
+    setLoading(true);
+    setError(null);
+    setReloadTick((t) => t + 1);
+  }
 
   if (loading) {
     return (
@@ -66,7 +77,7 @@ export function CustomerOverviewClient() {
         </p>
         <Button
           type="button"
-          onClick={() => void loadStats()}
+          onClick={retryLoad}
           className="mt-4 bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
         >
           Retry
@@ -201,3 +212,4 @@ export function CustomerOverviewClient() {
     </div>
   );
 }
+

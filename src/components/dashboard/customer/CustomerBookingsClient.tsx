@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, Eye, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { apiRequest, ApiClientError } from "@/lib/api/client";
@@ -41,25 +41,41 @@ export function CustomerBookingsClient() {
   const [cancelTarget, setCancelTarget] = useState<BookingItem | null>(null);
   const [cancelling, setCancelling] = useState(false);
 
-  const loadBookings = useCallback(async (filter: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const qs = filter !== "all" ? `?status=${filter}` : "";
-      const res = await apiRequest<BookingItem[]>(`/bookings/customer${qs}`);
-      setBookings(res.data || []);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load your bookings.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    void loadBookings(statusFilter);
-  }, [statusFilter, loadBookings]);
+    let active = true;
+    const qs = statusFilter !== "all" ? `?status=${statusFilter}` : "";
+    apiRequest<BookingItem[]>(`/bookings/customer${qs}`)
+      .then((res) => {
+        if (!active) return;
+        setBookings(res.data || []);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error ? err.message : "Failed to load your bookings.",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [statusFilter, reloadTick]);
+
+  function handleStatusChange(next: string) {
+    setLoading(true);
+    setStatusFilter(next);
+  }
+
+  function retryLoad() {
+    setLoading(true);
+    setError(null);
+    setReloadTick((t) => t + 1);
+  }
 
   async function handleConfirmCancel() {
     if (!cancelTarget) return;
@@ -105,7 +121,7 @@ export function CustomerBookingsClient() {
         </Button>
       </div>
 
-      <Tabs value={statusFilter} onValueChange={(v) => setStatusFilter(v || "all")}>
+      <Tabs value={statusFilter} onValueChange={(v) => handleStatusChange(v || "all")}>
         <TabsList className="bg-[#EEF1E1] p-1 flex-wrap h-auto">
           {STATUS_TABS.map((tab) => (
             <TabsTrigger
@@ -131,7 +147,7 @@ export function CustomerBookingsClient() {
           <p className="mt-2 font-medium text-red-900">{error}</p>
           <Button
             type="button"
-            onClick={() => void loadBookings(statusFilter)}
+            onClick={retryLoad}
             className="mt-4 bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
           >
             Try Again
@@ -354,3 +370,4 @@ export function CustomerBookingsClient() {
     </div>
   );
 }
+

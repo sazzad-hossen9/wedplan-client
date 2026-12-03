@@ -27,27 +27,40 @@ export function ProfileSettingsView() {
   const [images, setImages] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
-  async function loadProfile() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiRequest<UserProfile>("/users/me");
-      setProfile(res.data);
-      setName(res.data.name || "");
-      setBusinessName(res.data.businessName || "");
-      setImages(res.data.image ? [res.data.image] : []);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load profile settings.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    void loadProfile();
-  }, []);
+    let active = true;
+    apiRequest<UserProfile>("/users/me")
+      .then((res) => {
+        if (!active) return;
+        setProfile(res.data);
+        setName(res.data.name || "");
+        setBusinessName(res.data.businessName || "");
+        setImages(res.data.image ? [res.data.image] : []);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load profile settings.",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadTick]);
+
+  function retryLoad() {
+    setLoading(true);
+    setError(null);
+    setReloadTick((t) => t + 1);
+  }
 
   async function handleSave(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -117,7 +130,7 @@ export function ProfileSettingsView() {
         </p>
         <Button
           type="button"
-          onClick={() => void loadProfile()}
+          onClick={retryLoad}
           className="mt-4 bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
         >
           Retry
@@ -252,3 +265,4 @@ export function ProfileSettingsView() {
     </div>
   );
 }
+

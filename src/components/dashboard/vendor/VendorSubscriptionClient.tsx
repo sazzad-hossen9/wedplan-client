@@ -54,26 +54,37 @@ export function VendorSubscriptionClient() {
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
-  async function loadSubscription() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiRequest<SubscriptionResponse>("/payments/subscription");
-      setData(res.data);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load subscription details.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    void loadSubscription();
-  }, []);
+    let active = true;
+    apiRequest<SubscriptionResponse>("/payments/subscription")
+      .then((res) => {
+        if (!active) return;
+        setData(res.data);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load subscription details.",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadTick]);
+
+  function retryLoad() {
+    setLoading(true);
+    setError(null);
+    setReloadTick((t) => t + 1);
+  }
 
   async function handleUpgrade() {
     setUpgrading(true);
@@ -104,7 +115,7 @@ export function VendorSubscriptionClient() {
         "Your subscription will remain active until the end of the current billing period.",
       );
       setCancelDialogOpen(false);
-      await loadSubscription();
+      retryLoad();
     } catch (err) {
       toast.error(
         err instanceof ApiClientError
@@ -137,7 +148,7 @@ export function VendorSubscriptionClient() {
         </p>
         <Button
           type="button"
-          onClick={() => void loadSubscription()}
+          onClick={retryLoad}
           className="mt-4 bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
         >
           Retry
@@ -366,3 +377,4 @@ export function VendorSubscriptionClient() {
     </div>
   );
 }
+
