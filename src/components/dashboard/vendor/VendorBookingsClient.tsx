@@ -1,0 +1,356 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { AlertCircle, Check, Eye, X } from "lucide-react";
+import { toast } from "sonner";
+import { apiRequest, ApiClientError } from "@/lib/api/client";
+import {
+  formatCurrency,
+  formatDisplayDate,
+  getInitials,
+} from "@/lib/constants";
+import type { BookingItem } from "@/types";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+
+const STATUS_TABS = ["all", "pending", "accepted", "rejected", "cancelled"] as const;
+
+export function VendorBookingsClient() {
+  const [bookings, setBookings] = useState<BookingItem[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [selectedBooking, setSelectedBooking] = useState<BookingItem | null>(null);
+  const [actionTarget, setActionTarget] = useState<{
+    booking: BookingItem;
+    nextStatus: "accepted" | "rejected";
+  } | null>(null);
+  const [processing, setProcessing] = useState(false);
+
+  const loadBookings = useCallback(async (filter: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const qs = filter !== "all" ? `?status=${filter}` : "";
+      const res = await apiRequest<BookingItem[]>(`/bookings/vendor${qs}`);
+      setBookings(res.data || []);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load booking requests.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBookings(statusFilter);
+  }, [statusFilter, loadBookings]);
+
+  async function handleConfirmDecision() {
+    if (!actionTarget) return;
+    setProcessing(true);
+    try {
+      const res = await apiRequest<BookingItem>(
+        `/bookings/${actionTarget.booking._id}/status`,
+        {
+          method: "PATCH",
+          body: { status: actionTarget.nextStatus },
+        },
+      );
+      setBookings((prev) =>
+        prev.map((b) => (b._id === actionTarget.booking._id ? res.data : b)),
+      );
+      toast.success(`Booking request ${actionTarget.nextStatus}.`);
+      setActionTarget(null);
+    } catch (err) {
+      toast.error(
+        err instanceof ApiClientError
+          ? err.message
+          : "Could not update booking status.",
+      );
+    } finally {
+      setProcessing(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-serif text-3xl font-semibold text-[#2B2F1E]">
+          Booking Requests
+        </h1>
+        <p className="mt-1 text-sm text-[#6B6F5E]">
+          Review incoming wedding booking requests. Pending requests can be
+          accepted or rejected once.
+        </p>
+      </div>
+
+      <Tabs
+        value={statusFilter}
+        onValueChange={(v) => setStatusFilter(v || "all")}
+      >
+        <TabsList className="bg-[#EEF1E1] p-1 flex-wrap h-auto">
+          {STATUS_TABS.map((tab) => (
+            <TabsTrigger
+              key={tab}
+              value={tab}
+              className="capitalize data-[state=active]:bg-white data-[state=active]:text-[#4F5D2A]"
+            >
+              {tab}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+
+      {loading ? (
+        <div className="space-y-3 rounded-2xl border border-[#E3E5D3] bg-white p-5">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full rounded-xl bg-[#EEF1E1]" />
+          ))}
+        </div>
+      ) : error ? (
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+          <AlertCircle className="mx-auto size-10 text-red-500" />
+          <p className="mt-2 font-medium text-red-900">{error}</p>
+          <Button
+            type="button"
+            onClick={() => void loadBookings(statusFilter)}
+            className="mt-4 bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
+          >
+            Try Again
+          </Button>
+        </div>
+      ) : bookings.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[#DCE0C8] bg-white px-6 py-14 text-center">
+          <p className="font-serif text-xl font-semibold text-[#2B2F1E]">
+            No booking requests found
+          </p>
+          <p className="mt-1.5 text-sm text-[#6B6F5E]">
+            {statusFilter === "all"
+              ? "When customers request your services, their inquiries will appear here."
+              : `No ${statusFilter} booking requests right now.`}
+          </p>
+        </div>
+      ) : (
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label="Vendor booking requests table"
+          className="wedplan-table-wrap rounded-2xl border border-[#E3E5D3] bg-white shadow-xs"
+        >
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
+                <TableHead>Customer</TableHead>
+                <TableHead>Service</TableHead>
+                <TableHead>Event Date</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Message</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {bookings.map((booking) => (
+                <TableRow key={booking._id}>
+                  <TableCell>
+                    <div className="flex items-center gap-2.5 min-w-40">
+                      <Avatar className="size-8 border border-[#E3E5D3]">
+                        <AvatarImage
+                          src={booking.customer?.image || undefined}
+                          alt={booking.customer?.name || "Customer"}
+                        />
+                        <AvatarFallback className="bg-[#EEF1E1] text-[10px] font-semibold text-[#4F5D2A]">
+                          {getInitials(booking.customer?.name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-[#2B2F1E]">
+                          {booking.customer?.name || "Customer"}
+                        </p>
+                        <p className="truncate text-xs text-[#6B6F5E]">
+                          {booking.customer?.email}
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="min-w-36">
+                      <p className="truncate text-sm font-medium text-[#2B2F1E]">
+                        {booking.service?.serviceName || "Service"}
+                      </p>
+                      {booking.service?.price !== undefined && (
+                        <p className="text-xs text-[#6B6F5E]">
+                          {formatCurrency(booking.service.price)}
+                        </p>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">
+                    {formatDisplayDate(booking.eventDate)}
+                  </TableCell>
+                  <TableCell className="max-w-36 truncate text-sm text-[#6B6F5E]">
+                    {booking.eventLocation}
+                  </TableCell>
+                  <TableCell className="max-w-44 truncate text-xs text-[#6B6F5E]">
+                    {booking.message || "—"}
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={booking.status} />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1.5">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon-sm"
+                        title="View Details"
+                        aria-label="View booking details"
+                        onClick={() => setSelectedBooking(booking)}
+                        className="border-[#DCE0C8]"
+                      >
+                        <Eye className="size-3.5" />
+                      </Button>
+                      {booking.status === "pending" && (
+                        <>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() =>
+                              setActionTarget({
+                                booking,
+                                nextStatus: "accepted",
+                              })
+                            }
+                            className="bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
+                          >
+                            <Check className="mr-1 size-3.5" />
+                            Accept
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              setActionTarget({
+                                booking,
+                                nextStatus: "rejected",
+                              })
+                            }
+                            className="border-red-200 text-red-700 hover:bg-red-50"
+                          >
+                            <X className="mr-1 size-3.5" />
+                            Reject
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {/* Booking Details Modal */}
+      <Dialog
+        open={Boolean(selectedBooking)}
+        onOpenChange={(open) => !open && setSelectedBooking(null)}
+      >
+        <DialogContent className="bg-white sm:max-w-lg">
+          {selectedBooking && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-serif text-xl text-[#2B2F1E]">
+                  Booking Inquiry Details
+                </DialogTitle>
+                <DialogDescription>
+                  Requested on {formatDisplayDate(selectedBooking.createdAt)}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3 text-sm">
+                <div className="flex items-center justify-between rounded-xl bg-[#FAF8F1] p-3.5 border border-[#E3E5D3]">
+                  <span className="text-[#6B6F5E]">Status</span>
+                  <StatusBadge status={selectedBooking.status} />
+                </div>
+                <div className="rounded-xl border border-[#E3E5D3] p-3">
+                  <p className="text-xs text-[#6B6F5E]">Customer</p>
+                  <p className="mt-0.5 font-medium text-[#2B2F1E]">
+                    {selectedBooking.customer?.name} (
+                    {selectedBooking.customer?.email})
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-[#E3E5D3] p-3">
+                    <p className="text-xs text-[#6B6F5E]">Event Date</p>
+                    <p className="mt-0.5 font-medium text-[#2B2F1E]">
+                      {formatDisplayDate(selectedBooking.eventDate)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#E3E5D3] p-3">
+                    <p className="text-xs text-[#6B6F5E]">Event Location</p>
+                    <p className="mt-0.5 font-medium text-[#2B2F1E]">
+                      {selectedBooking.eventLocation}
+                    </p>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-[#E3E5D3] p-3">
+                  <p className="text-xs text-[#6B6F5E]">Customer Message</p>
+                  <p className="mt-1 whitespace-pre-line text-[#2B2F1E]">
+                    {selectedBooking.message || "No additional message provided."}
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Accept/Reject Confirmation Dialog */}
+      <ConfirmDialog
+        open={Boolean(actionTarget)}
+        onOpenChange={(open) => !open && setActionTarget(null)}
+        title={
+          actionTarget?.nextStatus === "accepted"
+            ? "Accept Booking Request?"
+            : "Reject Booking Request?"
+        }
+        description={
+          actionTarget?.nextStatus === "accepted"
+            ? `Accept ${actionTarget.booking.customer?.name || "this customer"}'s booking for "${actionTarget.booking.service?.serviceName || "your service"}" on ${formatDisplayDate(actionTarget.booking.eventDate)}? Decisions are final and cannot be changed later.`
+            : `Reject ${actionTarget?.booking.customer?.name || "this customer"}'s booking request? Decisions are final and cannot be undone.`
+        }
+        confirmLabel={
+          actionTarget?.nextStatus === "accepted"
+            ? "Yes, Accept Booking"
+            : "Yes, Reject Booking"
+        }
+        destructive={actionTarget?.nextStatus === "rejected"}
+        loading={processing}
+        onConfirm={handleConfirmDecision}
+      />
+    </div>
+  );
+}
