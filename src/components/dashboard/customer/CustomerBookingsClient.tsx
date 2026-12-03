@@ -1,0 +1,356 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { AlertCircle, Eye, XCircle } from "lucide-react";
+import { toast } from "sonner";
+import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { formatCurrency, formatDisplayDate } from "@/lib/constants";
+import type { BookingItem } from "@/types";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { PremiumBadge, StatusBadge } from "@/components/shared/StatusBadge";
+
+const STATUS_TABS = ["all", "pending", "accepted", "rejected", "cancelled"] as const;
+
+export function CustomerBookingsClient() {
+  const [bookings, setBookings] = useState<BookingItem[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [selectedBooking, setSelectedBooking] = useState<BookingItem | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<BookingItem | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+
+  const loadBookings = useCallback(async (filter: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const qs = filter !== "all" ? `?status=${filter}` : "";
+      const res = await apiRequest<BookingItem[]>(`/bookings/customer${qs}`);
+      setBookings(res.data || []);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load your bookings.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBookings(statusFilter);
+  }, [statusFilter, loadBookings]);
+
+  async function handleConfirmCancel() {
+    if (!cancelTarget) return;
+    setCancelling(true);
+    try {
+      const res = await apiRequest<BookingItem>(
+        `/bookings/${cancelTarget._id}/cancel`,
+        { method: "PATCH" },
+      );
+      setBookings((prev) =>
+        prev.map((b) => (b._id === cancelTarget._id ? res.data : b)),
+      );
+      toast.success("Booking request cancelled.");
+      setCancelTarget(null);
+    } catch (err) {
+      toast.error(
+        err instanceof ApiClientError
+          ? err.message
+          : "Could not cancel this booking.",
+      );
+    } finally {
+      setCancelling(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-3xl font-semibold text-[#2B2F1E]">
+            My Bookings
+          </h1>
+          <p className="mt-1 text-sm text-[#6B6F5E]">
+            Review all booking requests you have sent to wedding vendors.
+          </p>
+        </div>
+        <Button
+          className="bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
+          render={<Link href="/services" />}
+          nativeButton={false}
+        >
+          Browse Services
+        </Button>
+      </div>
+
+      <Tabs value={statusFilter} onValueChange={(v) => setStatusFilter(v || "all")}>
+        <TabsList className="bg-[#EEF1E1] p-1 flex-wrap h-auto">
+          {STATUS_TABS.map((tab) => (
+            <TabsTrigger
+              key={tab}
+              value={tab}
+              className="capitalize data-[state=active]:bg-white data-[state=active]:text-[#4F5D2A]"
+            >
+              {tab}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+
+      {loading ? (
+        <div className="space-y-3 rounded-2xl border border-[#E3E5D3] bg-white p-5">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full rounded-xl bg-[#EEF1E1]" />
+          ))}
+        </div>
+      ) : error ? (
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+          <AlertCircle className="mx-auto size-10 text-red-500" />
+          <p className="mt-2 font-medium text-red-900">{error}</p>
+          <Button
+            type="button"
+            onClick={() => void loadBookings(statusFilter)}
+            className="mt-4 bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
+          >
+            Try Again
+          </Button>
+        </div>
+      ) : bookings.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[#DCE0C8] bg-white px-6 py-14 text-center">
+          <p className="font-serif text-xl font-semibold text-[#2B2F1E]">
+            No bookings found
+          </p>
+          <p className="mt-1.5 text-sm text-[#6B6F5E]">
+            {statusFilter === "all"
+              ? "You haven't submitted any booking requests yet."
+              : `You have no ${statusFilter} booking requests.`}
+          </p>
+        </div>
+      ) : (
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label="Customer bookings list"
+          className="wedplan-table-wrap rounded-2xl border border-[#E3E5D3] bg-white shadow-xs"
+        >
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
+                <TableHead>Service</TableHead>
+                <TableHead>Vendor</TableHead>
+                <TableHead>Event Date</TableHead>
+                <TableHead>Event Location</TableHead>
+                <TableHead>Requested On</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {bookings.map((booking) => (
+                <TableRow key={booking._id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3 min-w-44">
+                      <div className="relative size-11 shrink-0 overflow-hidden rounded-lg border border-[#E3E5D3] bg-[#EEF1E1]">
+                        <Image
+                          src={
+                            booking.service?.images?.[0] ||
+                            "/images/categories/venues.jpg"
+                          }
+                          alt={booking.service?.serviceName || "Service"}
+                          fill
+                          sizes="44px"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-[#2B2F1E]">
+                          {booking.service?.serviceName || "Unavailable Service"}
+                        </p>
+                        {booking.service?.price !== undefined && (
+                          <p className="text-xs text-[#6B6F5E]">
+                            {formatCurrency(booking.service.price)}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="min-w-32">
+                      <p className="text-sm font-medium text-[#2B2F1E]">
+                        {booking.vendor?.businessName ||
+                          booking.vendor?.name ||
+                          "Vendor"}
+                      </p>
+                      <p className="text-xs text-[#6B6F5E]">
+                        {booking.vendor?.email}
+                      </p>
+                    </div>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">
+                    {formatDisplayDate(booking.eventDate)}
+                  </TableCell>
+                  <TableCell className="max-w-44 truncate text-sm text-[#6B6F5E]">
+                    {booking.eventLocation}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-xs text-[#6B6F5E]">
+                    {formatDisplayDate(booking.createdAt)}
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={booking.status} />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSelectedBooking(booking)}
+                        className="border-[#DCE0C8]"
+                      >
+                        <Eye className="mr-1.5 size-3.5" />
+                        Details
+                      </Button>
+                      {booking.status === "pending" && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCancelTarget(booking)}
+                          className="border-red-200 text-red-700 hover:bg-red-50"
+                        >
+                          <XCircle className="mr-1.5 size-3.5" />
+                          Cancel
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {/* Booking Detail Modal */}
+      <Dialog
+        open={Boolean(selectedBooking)}
+        onOpenChange={(open) => !open && setSelectedBooking(null)}
+      >
+        <DialogContent className="bg-white sm:max-w-lg">
+          {selectedBooking && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-serif text-xl text-[#2B2F1E]">
+                  {selectedBooking.service?.serviceName || "Booking Details"}
+                </DialogTitle>
+                <DialogDescription>
+                  Submitted on {formatDisplayDate(selectedBooking.createdAt)}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4 text-sm">
+                <div className="flex items-center justify-between rounded-xl bg-[#FAF8F1] p-3.5 border border-[#E3E5D3]">
+                  <span className="text-[#6B6F5E]">Status</span>
+                  <StatusBadge status={selectedBooking.status} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-[#E3E5D3] p-3">
+                    <p className="text-xs text-[#6B6F5E]">Event Date</p>
+                    <p className="mt-0.5 font-medium text-[#2B2F1E]">
+                      {formatDisplayDate(selectedBooking.eventDate)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#E3E5D3] p-3">
+                    <p className="text-xs text-[#6B6F5E]">Package Price</p>
+                    <p className="mt-0.5 font-medium text-[#2B2F1E]">
+                      {selectedBooking.service?.price !== undefined
+                        ? formatCurrency(selectedBooking.service.price)
+                        : "—"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-[#E3E5D3] p-3">
+                  <p className="text-xs text-[#6B6F5E]">Event Location</p>
+                  <p className="mt-0.5 font-medium text-[#2B2F1E]">
+                    {selectedBooking.eventLocation}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-[#E3E5D3] p-3">
+                  <p className="text-xs text-[#6B6F5E]">Vendor</p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <p className="font-medium text-[#2B2F1E]">
+                      {selectedBooking.vendor?.businessName ||
+                        selectedBooking.vendor?.name}
+                    </p>
+                    {selectedBooking.vendor?.isPremium && <PremiumBadge compact />}
+                  </div>
+                  <p className="text-xs text-[#6B6F5E]">
+                    {selectedBooking.vendor?.email}
+                  </p>
+                </div>
+
+                {selectedBooking.message && (
+                  <div className="rounded-xl border border-[#E3E5D3] p-3">
+                    <p className="text-xs text-[#6B6F5E]">Your Message</p>
+                    <p className="mt-1 whitespace-pre-line text-[#2B2F1E]">
+                      {selectedBooking.message}
+                    </p>
+                  </div>
+                )}
+
+                {selectedBooking.service?.id && (
+                  <Button
+                    variant="outline"
+                    className="w-full border-[#DCE0C8]"
+                    render={
+                      <Link href={`/services/${selectedBooking.service.id}`} />
+                    }
+                    nativeButton={false}
+                  >
+                    View Service Page
+                  </Button>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Cancel Confirm Dialog */}
+      <ConfirmDialog
+        open={Boolean(cancelTarget)}
+        onOpenChange={(open) => !open && setCancelTarget(null)}
+        title="Cancel Booking Request?"
+        description={`Are you sure you want to cancel your pending request for "${cancelTarget?.service?.serviceName || "this service"}" on ${formatDisplayDate(cancelTarget?.eventDate)}? This action cannot be undone.`}
+        confirmLabel="Yes, Cancel Request"
+        loading={cancelling}
+        onConfirm={handleConfirmCancel}
+      />
+    </div>
+  );
+}
