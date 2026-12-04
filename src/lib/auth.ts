@@ -19,17 +19,32 @@ function getMongoClient() {
 const client = getMongoClient();
 const db = client.db(process.env.DB_NAME || "wedplan");
 
-const trustedOrigins = [
-  process.env.BETTER_AUTH_URL,
-  process.env.NEXT_PUBLIC_APP_URL,
-  "http://localhost:3000",
-].filter((origin): origin is string => Boolean(origin));
+const normalizedAuthUrl = (
+  process.env.BETTER_AUTH_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
+).replace(/\/+$/, "");
+
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      process.env.BETTER_AUTH_URL,
+      process.env.NEXT_PUBLIC_APP_URL,
+      process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+      process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : null,
+      "http://localhost:3000",
+    ]
+      .filter((origin): origin is string => Boolean(origin))
+      .map((origin) => origin.trim().replace(/\/+$/, "")),
+  ),
+);
 
 const googleClientId = process.env.GOOGLE_CLIENT;
 const googleClientSecret = process.env.GOOGLE_SE;
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+  baseURL: normalizedAuthUrl,
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins,
   database: mongodbAdapter(db, {
@@ -116,3 +131,4 @@ export const auth = betterAuth({
     },
   },
 });
+

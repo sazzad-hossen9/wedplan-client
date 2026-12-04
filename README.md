@@ -4,7 +4,8 @@
 
 ## Links
 
-- **Live Website:** _To be added after Vercel deployment (e.g., `https://wedplan.vercel.app`)_
+- **Live Website:** `[LIVE_WEBSITE_URL — replace after Vercel deployment]`
+- **Live API:** `[LIVE_API_URL — replace after Vercel deployment]`
 - **Client Repository:** https://github.com/sazzad-hossen9/wedplan-client
 - **Server Repository:** https://github.com/sazzad-hossen9/wedplan-server
 
