@@ -14,9 +14,11 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { toast } from "sonner";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { ApiClientError } from "@/lib/api/client";
+import { createBooking } from "@/lib/api/bookings";
+import { getServiceById } from "@/lib/api/services";
 import { formatCurrency, getInitials } from "@/lib/constants";
-import type { ServiceItem, UserRole } from "@/types";
+import type { TService, TUserRole } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +30,7 @@ import { PremiumBadge, StatusBadge } from "@/components/shared/StatusBadge";
 interface ServiceDetailsClientProps {
   serviceId: string;
   currentUserId: string;
-  currentUserRole: UserRole;
+  currentUserRole: TUserRole;
 }
 
 export function ServiceDetailsClient({
@@ -36,7 +38,7 @@ export function ServiceDetailsClient({
   currentUserId,
   currentUserRole,
 }: ServiceDetailsClientProps) {
-  const [service, setService] = useState<ServiceItem | null>(null);
+  const [service, setService] = useState<TService | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -56,9 +58,7 @@ export function ServiceDetailsClient({
       setLoading(true);
       setError(null);
       try {
-        const res = await apiRequest<ServiceItem>(`/services/${serviceId}`, {
-          requireAuth: true,
-        });
+        const res = await getServiceById(serviceId);
         if (active) {
           setService(res.data);
           setActiveImageIndex(0);
@@ -96,14 +96,11 @@ export function ServiceDetailsClient({
 
     setSubmitting(true);
     try {
-      await apiRequest("/bookings", {
-        method: "POST",
-        body: {
-          serviceId: service._id,
-          eventDate,
-          eventLocation: eventLocation.trim(),
-          message: message.trim(),
-        },
+      await createBooking({
+        serviceId: service._id,
+        eventDate,
+        eventLocation: eventLocation.trim(),
+        message: message.trim(),
       });
       toast.success("Booking request submitted! The vendor will review it soon.");
       setBookedSuccess(true);

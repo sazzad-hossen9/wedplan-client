@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Crown, Info } from "lucide-react";
 import { toast } from "sonner";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
-import type { VendorStats } from "@/types";
+import { ApiClientError } from "@/lib/api/client";
+import { createService } from "@/lib/api/services";
+import { getVendorStats } from "@/lib/api/users";
 import { Button } from "@/components/ui/button";
 import { ServiceForm, type ServiceFormValues } from "./ServiceForm";
 
@@ -20,7 +21,7 @@ export function AddServiceClient() {
   } | null>(null);
 
   useEffect(() => {
-    apiRequest<VendorStats>("/stats/vendor")
+    getVendorStats()
       .then((res) => {
         setPlanInfo({
           isPremium: res.data.subscriptionPlan === "premium",
@@ -41,10 +42,7 @@ export function AddServiceClient() {
   async function handleCreate(values: ServiceFormValues) {
     setSubmitting(true);
     try {
-      await apiRequest("/services", {
-        method: "POST",
-        body: values,
-      });
+      await createService(values);
       toast.success("Service submitted! It is now pending admin approval.");
       router.push("/dashboard/vendor/services");
       router.refresh();

@@ -3,9 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Eye, Search, ShieldBan, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { ApiClientError } from "@/lib/api/client";
+import {
+  getAdminUserById,
+  getAdminUsers,
+  toggleUserBlock,
+} from "@/lib/api/admin";
 import { formatDisplayDate, getInitials } from "@/lib/constants";
-import type { AdminUserItem } from "@/types";
+import type { TAdminUser } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,29 +41,23 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { PremiumBadge, StatusBadge } from "@/components/shared/StatusBadge";
 
 export function AdminUsersClient() {
-  const [users, setUsers] = useState<AdminUserItem[]>([]);
+  const [users, setUsers] = useState<TAdminUser[]>([]);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [detailUser, setDetailUser] = useState<AdminUserItem | null>(null);
+  const [detailUser, setDetailUser] = useState<TAdminUser | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
-  const [blockTarget, setBlockTarget] = useState<AdminUserItem | null>(null);
+  const [blockTarget, setBlockTarget] = useState<TAdminUser | null>(null);
   const [updatingBlock, setUpdatingBlock] = useState(false);
 
   const loadUsers = useCallback(async (q: string, role: string) => {
     setLoading(true);
     setError(null);
     try {
-      const params = new URLSearchParams();
-      if (q.trim()) params.set("search", q.trim());
-      if (role !== "all") params.set("role", role);
-      const qs = params.toString();
-      const res = await apiRequest<AdminUserItem[]>(
-        `/admin/users${qs ? `?${qs}` : ""}`,
-      );
+      const res = await getAdminUsers(q, role);
       setUsers(res.data || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load users.");
@@ -74,11 +73,11 @@ export function AdminUsersClient() {
     return () => clearTimeout(timer);
   }, [search, roleFilter, loadUsers]);
 
-  async function openUserDetails(user: AdminUserItem) {
+  async function openUserDetails(user: TAdminUser) {
     setDetailUser(user);
     setLoadingDetail(true);
     try {
-      const res = await apiRequest<AdminUserItem>(`/admin/users/${user.id}`);
+      const res = await getAdminUserById(user.id);
       setDetailUser(res.data);
     } catch {
       // Keep basic user info if detailed fetch fails
@@ -92,13 +91,7 @@ export function AdminUsersClient() {
     setUpdatingBlock(true);
     try {
       const nextBlocked = !blockTarget.isBlocked;
-      const res = await apiRequest<AdminUserItem>(
-        `/admin/users/${blockTarget.id}/block`,
-        {
-          method: "PATCH",
-          body: { isBlocked: nextBlocked },
-        },
-      );
+      const res = await toggleUserBlock(blockTarget.id, nextBlocked);
       setUsers((prev) =>
         prev.map((u) => (u.id === blockTarget.id ? res.data : u)),
       );

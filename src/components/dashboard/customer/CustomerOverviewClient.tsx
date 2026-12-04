@@ -11,16 +11,16 @@ import {
   XCircle,
   AlertCircle,
 } from "lucide-react";
-import { apiRequest } from "@/lib/api/client";
+import { getCustomerStats } from "@/lib/api/users";
 import { formatCurrency, formatDisplayDate } from "@/lib/constants";
-import type { CustomerStats } from "@/types";
+import type { TCustomerStats } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
 export function CustomerOverviewClient() {
-  const [stats, setStats] = useState<CustomerStats | null>(null);
+  const [stats, setStats] = useState<TCustomerStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,7 +28,7 @@ export function CustomerOverviewClient() {
 
   useEffect(() => {
     let active = true;
-    apiRequest<CustomerStats>("/stats/customer")
+    getCustomerStats()
       .then((res) => {
         if (!active) return;
         setStats(res.data);

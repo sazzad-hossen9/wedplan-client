@@ -114,3 +114,4 @@ export async function uploadImageFile(file: File): Promise<string> {
 
   return payload.data.url;
 }
+

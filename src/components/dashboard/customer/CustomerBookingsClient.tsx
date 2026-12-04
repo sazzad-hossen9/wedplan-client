@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AlertCircle, Eye, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { ApiClientError } from "@/lib/api/client";
+import { cancelBooking, getCustomerBookings } from "@/lib/api/bookings";
 import { formatCurrency, formatDisplayDate } from "@/lib/constants";
-import type { BookingItem } from "@/types";
+import type { TBooking } from "@/types";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -32,21 +33,20 @@ import { PremiumBadge, StatusBadge } from "@/components/shared/StatusBadge";
 const STATUS_TABS = ["all", "pending", "accepted", "rejected", "cancelled"] as const;
 
 export function CustomerBookingsClient() {
-  const [bookings, setBookings] = useState<BookingItem[]>([]);
+  const [bookings, setBookings] = useState<TBooking[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedBooking, setSelectedBooking] = useState<BookingItem | null>(null);
-  const [cancelTarget, setCancelTarget] = useState<BookingItem | null>(null);
+  const [selectedBooking, setSelectedBooking] = useState<TBooking | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<TBooking | null>(null);
   const [cancelling, setCancelling] = useState(false);
 
   const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let active = true;
-    const qs = statusFilter !== "all" ? `?status=${statusFilter}` : "";
-    apiRequest<BookingItem[]>(`/bookings/customer${qs}`)
+    getCustomerBookings(statusFilter)
       .then((res) => {
         if (!active) return;
         setBookings(res.data || []);
@@ -81,10 +81,7 @@ export function CustomerBookingsClient() {
     if (!cancelTarget) return;
     setCancelling(true);
     try {
-      const res = await apiRequest<BookingItem>(
-        `/bookings/${cancelTarget._id}/cancel`,
-        { method: "PATCH" },
-      );
+      const res = await cancelBooking(cancelTarget._id);
       setBookings((prev) =>
         prev.map((b) => (b._id === cancelTarget._id ? res.data : b)),
       );

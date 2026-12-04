@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, Check, Crown, Loader2 } from "lucide-react";
+import { AlertCircle, Check, Crown, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { authClient } from "@/lib/auth-client";
+import { ApiClientError } from "@/lib/api/client";
+import {
+  cancelSubscription,
+  createCheckoutSession,
+  getMySubscription,
+} from "@/lib/api/payments";
 import { formatCurrency, formatDisplayDate } from "@/lib/constants";
+import type { TSubscriptionInfo } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -17,22 +24,6 @@ import {
 } from "@/components/ui/table";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { PremiumBadge, StatusBadge } from "@/components/shared/StatusBadge";
-
-interface SubscriptionResponse {
-  subscriptionPlan: "free" | "premium";
-  subscriptionExpiresAt: string | null;
-  isPremium: boolean;
-  hasStripeSubscription: boolean;
-  transactions: Array<{
-    _id: string;
-    plan: string;
-    amount: number;
-    currency: string;
-    stripeSessionId: string;
-    status: string;
-    createdAt: string;
-  }>;
-}
 
 const FREE_FEATURES = [
   "Maximum 3 active wedding services",
@@ -47,22 +38,28 @@ const PREMIUM_FEATURES = [
 ];
 
 export function VendorSubscriptionClient() {
-  const [data, setData] = useState<SubscriptionResponse | null>(null);
+  const [data, setData] = useState<TSubscriptionInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [upgrading, setUpgrading] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-
   const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let active = true;
-    apiRequest<SubscriptionResponse>("/payments/subscription")
+
+    getMySubscription()
       .then((res) => {
         if (!active) return;
         setData(res.data);
         setError(null);
+
+        if (res.data.isPremium) {
+          void authClient
+            .getSession({ query: { disableCookieCache: true } })
+            .catch(() => null);
+        }
       })
       .catch((err) => {
         if (!active) return;
@@ -75,12 +72,13 @@ export function VendorSubscriptionClient() {
       .finally(() => {
         if (active) setLoading(false);
       });
+
     return () => {
       active = false;
     };
   }, [reloadTick]);
 
-  function retryLoad() {
+  function refreshSubscription() {
     setLoading(true);
     setError(null);
     setReloadTick((t) => t + 1);
@@ -89,10 +87,7 @@ export function VendorSubscriptionClient() {
   async function handleUpgrade() {
     setUpgrading(true);
     try {
-      const res = await apiRequest<{ sessionId: string; url: string }>(
-        "/payments/create-checkout-session",
-        { method: "POST" },
-      );
+      const res = await createCheckoutSession();
       if (!res.data?.url) {
         throw new Error("Stripe Checkout URL was not returned.");
       }
@@ -110,12 +105,12 @@ export function VendorSubscriptionClient() {
   async function handleCancelSubscription() {
     setCancelling(true);
     try {
-      await apiRequest("/payments/cancel-subscription", { method: "POST" });
+      await cancelSubscription();
       toast.success(
         "Your subscription will remain active until the end of the current billing period.",
       );
       setCancelDialogOpen(false);
-      retryLoad();
+      refreshSubscription();
     } catch (err) {
       toast.error(
         err instanceof ApiClientError
@@ -148,7 +143,7 @@ export function VendorSubscriptionClient() {
         </p>
         <Button
           type="button"
-          onClick={retryLoad}
+          onClick={refreshSubscription}
           className="mt-4 bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
         >
           Retry
@@ -171,7 +166,22 @@ export function VendorSubscriptionClient() {
             Premium Vendor badge.
           </p>
         </div>
-        {isPremium && <PremiumBadge />}
+        <div className="flex items-center gap-3">
+          {isPremium ? (
+            <PremiumBadge />
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={refreshSubscription}
+              className="border-[#DCE0C8] bg-white text-[#2B2F1E]"
+            >
+              <RefreshCw className="mr-1.5 size-4" />
+              Refresh Plan Status
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Pricing Cards */}
@@ -231,7 +241,7 @@ export function VendorSubscriptionClient() {
               <h2 className="font-serif text-2xl font-semibold text-[#2B2F1E]">
                 Premium Plan
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A96A]/20 border border-[#C8A96A]/50 px-3 py-1 text-xs font-semibold text-[#7A5E24]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#C8A96A]/50 bg-[#C8A96A]/20 px-3 py-1 text-xs font-semibold text-[#7A5E24]">
                 <Crown className="size-3.5 text-[#B68E3F]" aria-hidden="true" />
                 {isPremium ? "Active Plan" : "Most Popular"}
               </span>
@@ -377,4 +387,3 @@ export function VendorSubscriptionClient() {
     </div>
   );
 }
-

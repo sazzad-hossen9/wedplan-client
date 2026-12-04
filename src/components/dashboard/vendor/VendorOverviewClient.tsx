@@ -13,16 +13,16 @@ import {
   PlusCircle,
   Sparkles,
 } from "lucide-react";
-import { apiRequest } from "@/lib/api/client";
+import { getVendorStats } from "@/lib/api/users";
 import { formatDisplayDate } from "@/lib/constants";
-import type { VendorStats } from "@/types";
+import type { TVendorStats } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { PremiumBadge, StatusBadge } from "@/components/shared/StatusBadge";
 
 export function VendorOverviewClient() {
-  const [stats, setStats] = useState<VendorStats | null>(null);
+  const [stats, setStats] = useState<TVendorStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +30,7 @@ export function VendorOverviewClient() {
 
   useEffect(() => {
     let active = true;
-    apiRequest<VendorStats>("/stats/vendor")
+    getVendorStats()
       .then((res) => {
         if (!active) return;
         setStats(res.data);

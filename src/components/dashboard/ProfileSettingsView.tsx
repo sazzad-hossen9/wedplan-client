@@ -5,9 +5,10 @@ import { useEffect, useState } from "react";
 import { AlertCircle, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { ApiClientError } from "@/lib/api/client";
+import { getMyProfile, updateMyProfile } from "@/lib/api/users";
 import { getInitials } from "@/lib/constants";
-import type { UserProfile } from "@/types";
+import type { TUserProfile } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,7 @@ import { PremiumBadge } from "@/components/shared/StatusBadge";
 
 export function ProfileSettingsView() {
   const router = useRouter();
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profile, setProfile] = useState<TUserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +32,7 @@ export function ProfileSettingsView() {
 
   useEffect(() => {
     let active = true;
-    apiRequest<UserProfile>("/users/me")
+    getMyProfile()
       .then((res) => {
         if (!active) return;
         setProfile(res.data);
@@ -85,10 +86,7 @@ export function ProfileSettingsView() {
         payload.businessName = businessName.trim();
       }
 
-      const res = await apiRequest<UserProfile>("/users/me", {
-        method: "PATCH",
-        body: payload,
-      });
+      const res = await updateMyProfile(payload);
 
       // Keep Better Auth client session cache synchronized for instant Navbar updates
       await authClient

@@ -9,3 +9,4 @@ export default async function DashboardIndexPage() {
   const role = (session.user as { role?: string }).role || "customer";
   redirect(getDashboardPathForRole(role));
 }
+

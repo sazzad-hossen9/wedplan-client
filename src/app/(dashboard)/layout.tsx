@@ -21,6 +21,7 @@ export default async function DashboardLayout({
     role?: string | null;
     isBlocked?: boolean;
     businessName?: string | null;
+    subscriptionPlan?: string | null;
   };
 
   if (u.isBlocked) {
@@ -60,9 +61,11 @@ export default async function DashboardLayout({
         image: u.image || null,
         role,
         businessName: u.businessName || "",
+        subscriptionPlan: u.subscriptionPlan === "premium" ? "premium" : "free",
       }}
     >
       {children}
     </DashboardShell>
   );
 }
+

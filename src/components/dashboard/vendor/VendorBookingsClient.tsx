@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, Check, Eye, X } from "lucide-react";
 import { toast } from "sonner";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { ApiClientError } from "@/lib/api/client";
+import { getVendorBookings, updateBookingStatus } from "@/lib/api/bookings";
 import {
   formatCurrency,
   formatDisplayDate,
   getInitials,
 } from "@/lib/constants";
-import type { BookingItem } from "@/types";
+import type { TBooking } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,14 +36,14 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 const STATUS_TABS = ["all", "pending", "accepted", "rejected", "cancelled"] as const;
 
 export function VendorBookingsClient() {
-  const [bookings, setBookings] = useState<BookingItem[]>([]);
+  const [bookings, setBookings] = useState<TBooking[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedBooking, setSelectedBooking] = useState<BookingItem | null>(null);
+  const [selectedBooking, setSelectedBooking] = useState<TBooking | null>(null);
   const [actionTarget, setActionTarget] = useState<{
-    booking: BookingItem;
+    booking: TBooking;
     nextStatus: "accepted" | "rejected";
   } | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -51,8 +52,7 @@ export function VendorBookingsClient() {
 
   useEffect(() => {
     let active = true;
-    const qs = statusFilter !== "all" ? `?status=${statusFilter}` : "";
-    apiRequest<BookingItem[]>(`/bookings/vendor${qs}`)
+    getVendorBookings(statusFilter)
       .then((res) => {
         if (!active) return;
         setBookings(res.data || []);
@@ -89,12 +89,9 @@ export function VendorBookingsClient() {
     if (!actionTarget) return;
     setProcessing(true);
     try {
-      const res = await apiRequest<BookingItem>(
-        `/bookings/${actionTarget.booking._id}/status`,
-        {
-          method: "PATCH",
-          body: { status: actionTarget.nextStatus },
-        },
+      const res = await updateBookingStatus(
+        actionTarget.booking._id,
+        actionTarget.nextStatus,
       );
       setBookings((prev) =>
         prev.map((b) => (b._id === actionTarget.booking._id ? res.data : b)),

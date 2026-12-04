@@ -11,3 +11,4 @@ export default async function GenericDashboardProfilePage() {
   }
   redirect(`/dashboard/${role}/profile`);
 }
+

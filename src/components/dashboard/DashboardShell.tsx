@@ -104,6 +104,7 @@ interface DashboardShellProps {
     image: string | null;
     role: UserRole;
     businessName?: string;
+    subscriptionPlan?: "free" | "premium";
   };
   children: React.ReactNode;
 }
@@ -152,7 +153,9 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                   : user.name}
               </p>
               <p className="truncate text-xs capitalize text-[#EEF1E1]/75">
-                {user.role} Workspace
+                {user.role === "vendor" && user.subscriptionPlan === "premium"
+                  ? "Premium Vendor"
+                  : `${user.role} Workspace`}
               </p>
             </div>
           </div>

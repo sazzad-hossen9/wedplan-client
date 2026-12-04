@@ -12,9 +12,14 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { ApiClientError } from "@/lib/api/client";
+import {
+  deleteAdminService,
+  getAdminServices,
+  updateAdminServiceStatus,
+} from "@/lib/api/admin";
 import { CATEGORY_NAMES, formatCurrency } from "@/lib/constants";
-import type { ServiceItem, ServiceStatus } from "@/types";
+import type { TService, TServiceStatus } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -37,7 +42,7 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { PremiumBadge, StatusBadge } from "@/components/shared/StatusBadge";
 
 export function AdminServicesClient() {
-  const [services, setServices] = useState<ServiceItem[]>([]);
+  const [services, setServices] = useState<TService[]>([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
@@ -45,7 +50,7 @@ export function AdminServicesClient() {
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  const [deleteTarget, setDeleteTarget] = useState<ServiceItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<TService | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const loadServices = useCallback(
@@ -53,14 +58,7 @@ export function AdminServicesClient() {
       setLoading(true);
       setError(null);
       try {
-        const params = new URLSearchParams();
-        if (q.trim()) params.set("search", q.trim());
-        if (cat !== "all") params.set("category", cat);
-        if (st !== "all") params.set("status", st);
-        const qs = params.toString();
-        const res = await apiRequest<ServiceItem[]>(
-          `/admin/services${qs ? `?${qs}` : ""}`,
-        );
+        const res = await getAdminServices(q, cat, st);
         setServices(res.data || []);
       } catch (err) {
         setError(
@@ -81,18 +79,12 @@ export function AdminServicesClient() {
   }, [search, category, status, loadServices]);
 
   async function handleStatusChange(
-    service: ServiceItem,
-    nextStatus: ServiceStatus,
+    service: TService,
+    nextStatus: TServiceStatus,
   ) {
     setUpdatingId(service._id);
     try {
-      const res = await apiRequest<ServiceItem>(
-        `/admin/services/${service._id}/status`,
-        {
-          method: "PATCH",
-          body: { status: nextStatus },
-        },
-      );
+      const res = await updateAdminServiceStatus(service._id, nextStatus);
       setServices((prev) =>
         prev.map((item) => (item._id === service._id ? res.data : item)),
       );
@@ -112,9 +104,7 @@ export function AdminServicesClient() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await apiRequest(`/admin/services/${deleteTarget._id}`, {
-        method: "DELETE",
-      });
+      await deleteAdminService(deleteTarget._id);
       setServices((prev) => prev.filter((item) => item._id !== deleteTarget._id));
       toast.success("Service deleted successfully.");
       setDeleteTarget(null);

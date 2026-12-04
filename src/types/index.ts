@@ -1,6 +1,6 @@
-export type UserRole = "customer" | "vendor" | "admin";
+export type TUserRole = "customer" | "vendor" | "admin";
 
-export type ServiceCategory =
+export type TServiceCategory =
   | "Photography & Videography"
   | "Wedding Venues"
   | "Decoration & Florist"
@@ -8,10 +8,10 @@ export type ServiceCategory =
   | "Makeup & Styling"
   | "Wedding Fashion";
 
-export type ServiceStatus = "pending" | "approved" | "rejected";
-export type BookingStatus = "pending" | "accepted" | "rejected" | "cancelled";
+export type TServiceStatus = "pending" | "approved" | "rejected";
+export type TBookingStatus = "pending" | "accepted" | "rejected" | "cancelled";
 
-export interface ServiceVendorInfo {
+export type TServiceVendor = {
   id: string;
   name: string;
   businessName: string;
@@ -19,25 +19,25 @@ export interface ServiceVendorInfo {
   image: string | null;
   isPremium: boolean;
   subscriptionPlan?: "free" | "premium";
-}
+};
 
-export interface ServiceItem {
+export type TService = {
   _id: string;
   vendorId: string;
   serviceName: string;
-  category: ServiceCategory;
+  category: TServiceCategory;
   description: string;
   price: number;
   location: string;
   images: string[];
-  status: ServiceStatus;
+  status: TServiceStatus;
   isActive: boolean;
   createdAt: string;
   updatedAt?: string;
-  vendor: ServiceVendorInfo | null;
-}
+  vendor: TServiceVendor | null;
+};
 
-export interface BookingItem {
+export type TBooking = {
   _id: string;
   serviceId: string;
   vendorId: string;
@@ -45,7 +45,7 @@ export interface BookingItem {
   eventDate: string;
   eventLocation: string;
   message: string;
-  status: BookingStatus;
+  status: TBookingStatus;
   createdAt: string;
   updatedAt?: string;
   service: {
@@ -70,9 +70,9 @@ export interface BookingItem {
     email: string;
     image: string | null;
   } | null;
-}
+};
 
-export interface TransactionItem {
+export type TTransaction = {
   _id: string;
   vendorId: string;
   plan: string;
@@ -89,32 +89,32 @@ export interface TransactionItem {
     email: string;
     image: string | null;
   } | null;
-}
+};
 
-export interface UserProfile {
+export type TUserProfile = {
   id: string;
   name: string;
   email: string;
   image: string | null;
-  role: UserRole;
+  role: TUserRole;
   isBlocked: boolean;
   businessName: string;
   subscriptionPlan: "free" | "premium";
   subscriptionExpiresAt: string | null;
   isPremium: boolean;
   createdAt?: string | null;
-}
+};
 
-export interface AdminUserItem extends UserProfile {
+export type TAdminUser = TUserProfile & {
   stats?: {
     servicesCount: number;
     vendorBookingsCount: number;
     customerBookingsCount: number;
     transactionsCount: number;
   };
-}
+};
 
-export interface VendorStats {
+export type TVendorStats = {
   totalServices: number;
   activeServices: number;
   activeSlotCount: number;
@@ -130,7 +130,7 @@ export interface VendorStats {
     _id: string;
     eventDate: string;
     eventLocation: string;
-    status: BookingStatus;
+    status: TBookingStatus;
     createdAt: string;
     service: {
       id: string;
@@ -146,9 +146,9 @@ export interface VendorStats {
       image: string | null;
     } | null;
   }>;
-}
+};
 
-export interface CustomerStats {
+export type TCustomerStats = {
   totalBookings: number;
   pendingBookings: number;
   acceptedBookings: number;
@@ -158,7 +158,7 @@ export interface CustomerStats {
     _id: string;
     eventDate: string;
     eventLocation: string;
-    status: BookingStatus;
+    status: TBookingStatus;
     createdAt: string;
     service: {
       id: string;
@@ -173,9 +173,9 @@ export interface CustomerStats {
       businessName: string;
     } | null;
   }>;
-}
+};
 
-export interface AdminStats {
+export type TAdminStats = {
   totalUsers: number;
   totalVendors: number;
   totalCustomers: number;
@@ -186,7 +186,7 @@ export interface AdminStats {
     id: string;
     name: string;
     email: string;
-    role: UserRole;
+    role: TUserRole;
     isBlocked: boolean;
     createdAt: string;
   }>;
@@ -209,9 +209,39 @@ export interface AdminStats {
     vendorName: string;
     vendorEmail: string;
   }>;
-}
+};
 
-export interface ApiResponse<T> {
+export type TSubscriptionInfo = {
+  subscriptionPlan: "free" | "premium";
+  subscriptionExpiresAt: string | null;
+  isPremium: boolean;
+  hasStripeSubscription: boolean;
+  transactions: Array<{
+    _id: string;
+    plan: string;
+    amount: number;
+    currency: string;
+    stripeSessionId: string;
+    status: string;
+    createdAt: string;
+  }>;
+};
+
+export type TPaymentSessionStatus = {
+  confirmed: boolean;
+  subscriptionPlan: "free" | "premium";
+  subscriptionExpiresAt: string | null;
+  transaction: {
+    _id: string;
+    plan: string;
+    amount: number;
+    currency: string;
+    status: string;
+    createdAt: string;
+  } | null;
+};
+
+export type TCommonApiResponse<T> = {
   success: boolean;
   message: string;
   data: T;
@@ -224,4 +254,20 @@ export interface ApiResponse<T> {
     maxActive?: number | null;
     isPremium?: boolean;
   };
-}
+};
+
+// Keep legacy aliases so every existing import stays compatible
+export type UserRole = TUserRole;
+export type ServiceCategory = TServiceCategory;
+export type ServiceStatus = TServiceStatus;
+export type BookingStatus = TBookingStatus;
+export type ServiceVendorInfo = TServiceVendor;
+export type ServiceItem = TService;
+export type BookingItem = TBooking;
+export type TransactionItem = TTransaction;
+export type UserProfile = TUserProfile;
+export type AdminUserItem = TAdminUser;
+export type VendorStats = TVendorStats;
+export type CustomerStats = TCustomerStats;
+export type AdminStats = TAdminStats;
+export type ApiResponse<T> = TCommonApiResponse<T>;

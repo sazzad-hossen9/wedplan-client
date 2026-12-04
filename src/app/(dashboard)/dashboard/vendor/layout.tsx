@@ -10,3 +10,4 @@ export default async function VendorDashboardLayout({
   await requireRoleAccess("vendor");
   return <>{children}</>;
 }
+

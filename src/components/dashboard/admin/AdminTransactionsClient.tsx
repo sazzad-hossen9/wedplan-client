@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Lock, Search } from "lucide-react";
-import { apiRequest } from "@/lib/api/client";
+import { getAdminTransactions } from "@/lib/api/admin";
 import { formatCurrency, formatDisplayDate } from "@/lib/constants";
-import type { TransactionItem } from "@/types";
+import type { TTransaction } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -26,7 +26,7 @@ import {
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
 export function AdminTransactionsClient() {
-  const [transactions, setTransactions] = useState<TransactionItem[]>([]);
+  const [transactions, setTransactions] = useState<TTransaction[]>([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(true);
@@ -36,13 +36,7 @@ export function AdminTransactionsClient() {
     setLoading(true);
     setError(null);
     try {
-      const params = new URLSearchParams();
-      if (q.trim()) params.set("search", q.trim());
-      if (st !== "all") params.set("status", st);
-      const qs = params.toString();
-      const res = await apiRequest<TransactionItem[]>(
-        `/admin/transactions${qs ? `?${qs}` : ""}`,
-      );
+      const res = await getAdminTransactions(q, st);
       setTransactions(res.data || []);
     } catch (err) {
       setError(

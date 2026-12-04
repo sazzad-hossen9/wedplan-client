@@ -11,9 +11,15 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { ApiClientError } from "@/lib/api/client";
+import {
+  deleteService,
+  getMyServices,
+  toggleServiceAvailability,
+  updateService,
+} from "@/lib/api/services";
 import { formatCurrency } from "@/lib/constants";
-import type { ServiceItem } from "@/types";
+import type { TService } from "@/types";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -40,7 +46,7 @@ import { ServiceForm, type ServiceFormValues } from "./ServiceForm";
 const STATUS_TABS = ["all", "approved", "pending", "rejected"] as const;
 
 export function VendorServicesClient() {
-  const [services, setServices] = useState<ServiceItem[]>([]);
+  const [services, setServices] = useState<TService[]>([]);
   const [meta, setMeta] = useState<{
     activeCount?: number;
     maxActive?: number | null;
@@ -50,10 +56,10 @@ export function VendorServicesClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [editingService, setEditingService] = useState<ServiceItem | null>(null);
+  const [editingService, setEditingService] = useState<TService | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
 
-  const [deleteTarget, setDeleteTarget] = useState<ServiceItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<TService | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
@@ -61,8 +67,7 @@ export function VendorServicesClient() {
 
   useEffect(() => {
     let active = true;
-    const qs = statusFilter !== "all" ? `?status=${statusFilter}` : "";
-    apiRequest<ServiceItem[]>(`/services/mine${qs}`)
+    getMyServices(statusFilter)
       .then((res) => {
         if (!active) return;
         setServices(res.data || []);
@@ -94,16 +99,10 @@ export function VendorServicesClient() {
     setReloadTick((t) => t + 1);
   }
 
-  async function handleToggleAvailability(service: ServiceItem) {
+  async function handleToggleAvailability(service: TService) {
     setTogglingId(service._id);
     try {
-      const res = await apiRequest<ServiceItem>(
-        `/services/${service._id}/availability`,
-        {
-          method: "PATCH",
-          body: { isActive: !service.isActive },
-        },
-      );
+      const res = await toggleServiceAvailability(service._id, !service.isActive);
       setServices((prev) =>
         prev.map((item) => (item._id === service._id ? res.data : item)),
       );
@@ -127,13 +126,7 @@ export function VendorServicesClient() {
     if (!editingService) return;
     setSavingEdit(true);
     try {
-      const res = await apiRequest<ServiceItem>(
-        `/services/${editingService._id}`,
-        {
-          method: "PATCH",
-          body: values,
-        },
-      );
+      const res = await updateService(editingService._id, values);
       setServices((prev) =>
         prev.map((item) => (item._id === editingService._id ? res.data : item)),
       );
@@ -154,9 +147,7 @@ export function VendorServicesClient() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await apiRequest(`/services/${deleteTarget._id}`, {
-        method: "DELETE",
-      });
+      await deleteService(deleteTarget._id);
       setServices((prev) => prev.filter((item) => item._id !== deleteTarget._id));
       toast.success("Service deleted successfully.");
       setDeleteTarget(null);

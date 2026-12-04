@@ -10,3 +10,4 @@ export default async function CustomerDashboardLayout({
   await requireRoleAccess("customer");
   return <>{children}</>;
 }
+

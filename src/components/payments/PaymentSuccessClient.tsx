@@ -1,45 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, Loader2, RefreshCw } from "lucide-react";
-import { apiRequest } from "@/lib/api/client";
+import { authClient } from "@/lib/auth-client";
+import { getPaymentSessionStatus } from "@/lib/api/payments";
 import { formatCurrency, formatDisplayDate } from "@/lib/constants";
+import type { TPaymentSessionStatus } from "@/types";
 import { Button } from "@/components/ui/button";
 import { PremiumBadge } from "@/components/shared/StatusBadge";
 
-interface SessionStatusData {
-  confirmed: boolean;
-  subscriptionPlan: "free" | "premium";
-  subscriptionExpiresAt: string | null;
-  transaction: {
-    _id: string;
-    plan: string;
-    amount: number;
-    currency: string;
-    status: string;
-    createdAt: string;
-  } | null;
-}
-
 export function PaymentSuccessClient() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
 
-  const [status, setStatus] = useState<SessionStatusData | null>(null);
+  const [status, setStatus] = useState<TPaymentSessionStatus | null>(null);
   const [checking, setChecking] = useState(Boolean(sessionId));
   const [error, setError] = useState<string | null>(null);
+
+  async function syncFreshSession() {
+    // Clear Better Auth's 5-minute cookie cache so the new Premium plan shows everywhere
+    await authClient
+      .getSession({ query: { disableCookieCache: true } })
+      .catch(() => null);
+    router.refresh();
+  }
 
   async function checkConfirmation() {
     if (!sessionId) return;
     setChecking(true);
     setError(null);
     try {
-      const res = await apiRequest<SessionStatusData>(
-        `/payments/session/${encodeURIComponent(sessionId)}`,
-      );
+      const res = await getPaymentSessionStatus(sessionId);
       setStatus(res.data);
+      if (res.data.confirmed || res.data.subscriptionPlan === "premium") {
+        await syncFreshSession();
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -54,41 +52,48 @@ export function PaymentSuccessClient() {
   useEffect(() => {
     if (!sessionId) return;
     let cancelled = false;
-    let attempts = 0;
 
-    async function poll() {
-      while (!cancelled && attempts < 6) {
-        attempts += 1;
+    async function pollWebhookStatus() {
+      let lastError: string | null = null;
+
+      // Poll up to 12 times (18s total) to give Stripe webhook time to finish on cold starts
+      for (let attempt = 1; attempt <= 12; attempt++) {
+        if (cancelled) return;
         try {
-          const res = await apiRequest<SessionStatusData>(
-            `/payments/session/${encodeURIComponent(sessionId!)}`,
-          );
+          const res = await getPaymentSessionStatus(sessionId!);
           if (cancelled) return;
           setStatus(res.data);
+          setError(null);
+
           if (res.data.confirmed || res.data.subscriptionPlan === "premium") {
             setChecking(false);
+            await authClient
+              .getSession({ query: { disableCookieCache: true } })
+              .catch(() => null);
+            router.refresh();
             return;
           }
         } catch (err) {
-          if (cancelled) return;
-          setError(
+          lastError =
             err instanceof Error
               ? err.message
-              : "Could not check payment status.",
-          );
-          setChecking(false);
-          return;
+              : "Could not check payment status.";
         }
-        await new Promise((r) => setTimeout(r, 2000));
+
+        await new Promise((resolve) => setTimeout(resolve, 1500));
       }
-      if (!cancelled) setChecking(false);
+
+      if (!cancelled) {
+        if (lastError) setError(lastError);
+        setChecking(false);
+      }
     }
 
-    void poll();
+    void pollWebhookStatus();
     return () => {
       cancelled = true;
     };
-  }, [sessionId]);
+  }, [sessionId, router]);
 
   const isConfirmed = Boolean(
     status?.confirmed || status?.subscriptionPlan === "premium",
@@ -127,7 +132,7 @@ export function PaymentSuccessClient() {
             </div>
 
             {status?.transaction && (
-              <div className="mt-6 rounded-2xl border border-[#E3E5D3] bg-[#FAF8F1] p-4 text-left text-sm space-y-2">
+              <div className="mt-6 space-y-2 rounded-2xl border border-[#E3E5D3] bg-[#FAF8F1] p-4 text-left text-sm">
                 <div className="flex justify-between">
                   <span className="text-[#6B6F5E]">Plan</span>
                   <span className="font-medium capitalize text-[#2B2F1E]">
@@ -157,10 +162,10 @@ export function PaymentSuccessClient() {
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Button
                 className="bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
-                render={<Link href="/dashboard/vendor" />}
+                render={<Link href="/dashboard/vendor/subscription" />}
                 nativeButton={false}
               >
-                Go to Dashboard
+                View Premium Plan
               </Button>
               <Button
                 variant="outline"
@@ -210,4 +215,3 @@ export function PaymentSuccessClient() {
     </div>
   );
 }
-

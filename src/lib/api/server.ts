@@ -9,6 +9,7 @@ export async function getServerSession() {
   try {
     return await auth.api.getSession({
       headers: await headers(),
+      query: { disableCookieCache: true },
     });
   } catch {
     return null;
@@ -98,3 +99,4 @@ export async function fetchCategoryCounts(): Promise<
     return [];
   }
 }
+
