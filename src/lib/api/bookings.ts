@@ -45,3 +45,4 @@ export async function updateBookingStatus(
     body: { status },
   });
 }
+

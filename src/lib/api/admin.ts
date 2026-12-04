@@ -72,3 +72,4 @@ export async function getAdminTransactions(search: string, status: string) {
     `/admin/transactions${query ? `?${query}` : ""}`,
   );
 }
+

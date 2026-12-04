@@ -154,60 +154,106 @@ export function AdminTransactionsClient() {
           </p>
         </div>
       ) : (
-        <div
-          role="region"
-          tabIndex={0}
-          aria-label="Platform transactions table"
-          className="wedplan-table-wrap rounded-2xl border border-[#E3E5D3] bg-white shadow-xs"
-        >
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
-                <TableHead>Vendor</TableHead>
-                <TableHead>Plan</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Stripe Reference</TableHead>
-                <TableHead>Date</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {transactions.map((tx) => (
-                <TableRow key={tx._id}>
-                  <TableCell>
-                    <div className="min-w-0">
-                      <p className="font-medium text-[#2B2F1E]">
-                        {tx.vendor?.businessName ||
-                          tx.vendor?.name ||
-                          "Vendor"}
-                      </p>
-                      <p className="break-all text-xs text-[#6B6F5E]">
-                        {tx.vendor?.email || tx.vendorId}
-                      </p>
-                    </div>
-                  </TableCell>
-                  <TableCell className="capitalize text-sm font-medium text-[#2B2F1E]">
-                    {tx.plan}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap font-semibold text-[#2B2F1E]">
-                    {formatCurrency(tx.amount, tx.currency)}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={tx.status} />
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-[#6B6F5E]">
-                    {tx.stripeSessionId.length > 22
-                      ? `${tx.stripeSessionId.slice(0, 18)}...`
-                      : tx.stripeSessionId}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-sm text-[#6B6F5E]">
-                    {formatDisplayDate(tx.createdAt)}
-                  </TableCell>
+        <>
+          {/* Mobile Vertical Cards */}
+          <div className="space-y-4 md:hidden">
+            {transactions.map((tx) => (
+              <div
+                key={tx._id}
+                className="rounded-2xl border border-[#E3E5D3] bg-white p-4 shadow-xs space-y-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#2B2F1E]">
+                      {tx.vendor?.businessName || tx.vendor?.name || "Vendor"}
+                    </p>
+                    <p className="break-all text-xs text-[#6B6F5E]">
+                      {tx.vendor?.email || tx.vendorId}
+                    </p>
+                  </div>
+                  <StatusBadge status={tx.status} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E3E5D3] bg-[#FAF8F1] p-3 text-sm">
+                  <div>
+                    <p className="text-xs text-[#6B6F5E]">Plan & Amount</p>
+                    <p className="mt-0.5 font-semibold capitalize text-[#2B2F1E]">
+                      {tx.plan} • {formatCurrency(tx.amount, tx.currency)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[#6B6F5E]">Date</p>
+                    <p className="mt-0.5 font-medium text-[#2B2F1E]">
+                      {formatDisplayDate(tx.createdAt)}
+                    </p>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="text-xs text-[#6B6F5E]">Stripe Reference</p>
+                    <p className="mt-0.5 break-all font-mono text-xs text-[#2B2F1E]">
+                      {tx.stripeSessionId}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div
+            role="region"
+            tabIndex={0}
+            aria-label="Platform transactions table"
+            className="wedplan-table-wrap hidden rounded-2xl border border-[#E3E5D3] bg-white shadow-xs md:block"
+          >
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
+                  <TableHead>Vendor</TableHead>
+                  <TableHead>Plan</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Stripe Reference</TableHead>
+                  <TableHead>Date</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {transactions.map((tx) => (
+                  <TableRow key={tx._id}>
+                    <TableCell>
+                      <div className="min-w-0">
+                        <p className="font-medium text-[#2B2F1E]">
+                          {tx.vendor?.businessName ||
+                            tx.vendor?.name ||
+                            "Vendor"}
+                        </p>
+                        <p className="break-all text-xs text-[#6B6F5E]">
+                          {tx.vendor?.email || tx.vendorId}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm font-medium capitalize text-[#2B2F1E]">
+                      {tx.plan}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap font-semibold text-[#2B2F1E]">
+                      {formatCurrency(tx.amount, tx.currency)}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={tx.status} />
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-[#6B6F5E]">
+                      {tx.stripeSessionId.length > 22
+                        ? `${tx.stripeSessionId.slice(0, 18)}...`
+                        : tx.stripeSessionId}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-sm text-[#6B6F5E]">
+                      {formatDisplayDate(tx.createdAt)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
     </div>
   );

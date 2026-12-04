@@ -162,110 +162,215 @@ export function CustomerBookingsClient() {
           </p>
         </div>
       ) : (
-        <div
-          role="region"
-          tabIndex={0}
-          aria-label="Customer bookings list"
-          className="wedplan-table-wrap rounded-2xl border border-[#E3E5D3] bg-white shadow-xs"
-        >
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
-                <TableHead className="w-[28%]">Service</TableHead>
-                <TableHead className="w-[22%]">Vendor</TableHead>
-                <TableHead className="w-[22%]">Event Details</TableHead>
-                <TableHead className="w-[10%]">Status</TableHead>
-                <TableHead className="w-[18%] text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {bookings.map((booking) => (
-                <TableRow key={booking._id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-[#E3E5D3] bg-[#EEF1E1]">
-                        <Image
-                          src={
-                            booking.service?.images?.[0] ||
-                            "/images/categories/venues.jpg"
-                          }
-                          alt={booking.service?.serviceName || "Service"}
-                          fill
-                          sizes="48px"
-                          className="object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-medium leading-snug text-[#2B2F1E]">
-                          {booking.service?.serviceName || "Unavailable Service"}
-                        </p>
-                        {booking.service?.price !== undefined && (
-                          <p className="mt-0.5 text-sm font-medium text-[#6B7B3A]">
-                            {formatCurrency(booking.service.price)}
-                          </p>
-                        )}
-                      </div>
+        <>
+          {/* Mobile Vertical Cards (no horizontal scroll on phone) */}
+          <div className="space-y-4 md:hidden">
+            {bookings.map((booking) => (
+              <div
+                key={booking._id}
+                className="rounded-2xl border border-[#E3E5D3] bg-white p-4 shadow-xs space-y-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-[#E3E5D3] bg-[#EEF1E1]">
+                      <Image
+                        src={
+                          booking.service?.images?.[0] ||
+                          "/images/categories/venues.jpg"
+                        }
+                        alt={booking.service?.serviceName || "Service"}
+                        fill
+                        sizes="56px"
+                        className="object-cover"
+                      />
                     </div>
-                  </TableCell>
-                  <TableCell>
                     <div className="min-w-0">
-                      <p className="font-medium leading-snug text-[#2B2F1E]">
-                        {booking.vendor?.businessName ||
-                          booking.vendor?.name ||
-                          "Vendor"}
+                      <p className="font-semibold leading-snug text-[#2B2F1E]">
+                        {booking.service?.serviceName || "Unavailable Service"}
                       </p>
-                      <p className="mt-0.5 break-all text-xs text-[#6B6F5E]">
-                        {booking.vendor?.email}
-                      </p>
+                      {booking.service?.price !== undefined && (
+                        <p className="mt-0.5 text-sm font-semibold text-[#6B7B3A]">
+                          {formatCurrency(booking.service.price)}
+                        </p>
+                      )}
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="space-y-0.5">
-                      <p className="font-medium text-[#2B2F1E]">
+                  </div>
+                  <StatusBadge status={booking.status} />
+                </div>
+
+                <div className="space-y-2.5 rounded-xl border border-[#E3E5D3] bg-[#FAF8F1] p-3.5 text-sm">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-wide text-[#6B6F5E]">
+                      Vendor
+                    </p>
+                    <p className="mt-0.5 font-medium text-[#2B2F1E]">
+                      {booking.vendor?.businessName ||
+                        booking.vendor?.name ||
+                        "Vendor"}
+                    </p>
+                    <p className="break-all text-xs text-[#6B6F5E]">
+                      {booking.vendor?.email}
+                    </p>
+                  </div>
+
+                  <div className="h-px bg-[#E3E5D3]" />
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-[#6B6F5E]">
+                        Event Date
+                      </p>
+                      <p className="mt-0.5 font-medium text-[#2B2F1E]">
                         {formatDisplayDate(booking.eventDate)}
                       </p>
-                      <p className="text-sm text-[#6B6F5E]">
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-[#6B6F5E]">
+                        Location
+                      </p>
+                      <p className="mt-0.5 font-medium text-[#2B2F1E]">
                         {booking.eventLocation}
                       </p>
-                      <p className="text-xs text-[#6B6F5E]/85">
-                        Requested {formatDisplayDate(booking.createdAt)}
-                      </p>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={booking.status} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex flex-wrap justify-end gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelectedBooking(booking)}
-                        className="border-[#DCE0C8]"
-                      >
-                        <Eye className="mr-1.5 size-4" />
-                        Details
-                      </Button>
-                      {booking.status === "pending" && (
+                  </div>
+
+                  <p className="text-xs text-[#6B6F5E]">
+                    Requested on {formatDisplayDate(booking.createdAt)}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setSelectedBooking(booking)}
+                    className="flex-1 border-[#DCE0C8]"
+                  >
+                    <Eye className="mr-1.5 size-4" />
+                    Details
+                  </Button>
+                  {booking.status === "pending" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setCancelTarget(booking)}
+                      className="flex-1 border-red-200 text-red-700 hover:bg-red-50"
+                    >
+                      <XCircle className="mr-1.5 size-4" />
+                      Cancel
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div
+            role="region"
+            tabIndex={0}
+            aria-label="Customer bookings list"
+            className="wedplan-table-wrap hidden rounded-2xl border border-[#E3E5D3] bg-white shadow-xs md:block"
+          >
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
+                  <TableHead className="w-[28%]">Service</TableHead>
+                  <TableHead className="w-[22%]">Vendor</TableHead>
+                  <TableHead className="w-[22%]">Event Details</TableHead>
+                  <TableHead className="w-[10%]">Status</TableHead>
+                  <TableHead className="w-[18%] text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {bookings.map((booking) => (
+                  <TableRow key={booking._id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-[#E3E5D3] bg-[#EEF1E1]">
+                          <Image
+                            src={
+                              booking.service?.images?.[0] ||
+                              "/images/categories/venues.jpg"
+                            }
+                            alt={booking.service?.serviceName || "Service"}
+                            fill
+                            sizes="48px"
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium leading-snug text-[#2B2F1E]">
+                            {booking.service?.serviceName || "Unavailable Service"}
+                          </p>
+                          {booking.service?.price !== undefined && (
+                            <p className="mt-0.5 text-sm font-medium text-[#6B7B3A]">
+                              {formatCurrency(booking.service.price)}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="min-w-0">
+                        <p className="font-medium leading-snug text-[#2B2F1E]">
+                          {booking.vendor?.businessName ||
+                            booking.vendor?.name ||
+                            "Vendor"}
+                        </p>
+                        <p className="mt-0.5 break-all text-xs text-[#6B6F5E]">
+                          {booking.vendor?.email}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="space-y-0.5">
+                        <p className="font-medium text-[#2B2F1E]">
+                          {formatDisplayDate(booking.eventDate)}
+                        </p>
+                        <p className="text-sm text-[#6B6F5E]">
+                          {booking.eventLocation}
+                        </p>
+                        <p className="text-xs text-[#6B6F5E]/85">
+                          Requested {formatDisplayDate(booking.createdAt)}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={booking.status} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex flex-wrap justify-end gap-2">
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => setCancelTarget(booking)}
-                          className="border-red-200 text-red-700 hover:bg-red-50"
+                          onClick={() => setSelectedBooking(booking)}
+                          className="border-[#DCE0C8]"
                         >
-                          <XCircle className="mr-1.5 size-4" />
-                          Cancel
+                          <Eye className="mr-1.5 size-4" />
+                          Details
                         </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                        {booking.status === "pending" && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setCancelTarget(booking)}
+                            className="border-red-200 text-red-700 hover:bg-red-50"
+                          >
+                            <XCircle className="mr-1.5 size-4" />
+                            Cancel
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
 
       {/* Booking Detail Modal */}

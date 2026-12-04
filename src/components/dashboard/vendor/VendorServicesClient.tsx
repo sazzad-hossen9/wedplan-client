@@ -243,123 +243,214 @@ export function VendorServicesClient() {
           )}
         </div>
       ) : (
-        <div
-          role="region"
-          tabIndex={0}
-          aria-label="Vendor services list"
-          className="wedplan-table-wrap rounded-2xl border border-[#E3E5D3] bg-white shadow-xs"
-        >
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
-                <TableHead className="w-[34%]">Service</TableHead>
-                <TableHead className="w-[18%]">Category</TableHead>
-                <TableHead className="w-[11%]">Price</TableHead>
-                <TableHead className="w-[11%]">Approval</TableHead>
-                <TableHead className="w-[12%]">Available</TableHead>
-                <TableHead className="w-[14%] text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {services.map((service) => (
-                <TableRow key={service._id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-[#E3E5D3] bg-[#EEF1E1]">
-                        <Image
-                          src={
-                            service.images?.[0] ||
-                            "/images/categories/venues.jpg"
-                          }
-                          alt={service.serviceName}
-                          fill
-                          sizes="48px"
-                          className="object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-medium leading-snug text-[#2B2F1E]">
-                          {service.serviceName}
-                        </p>
-                        <p className="mt-0.5 text-xs text-[#6B6F5E]">
-                          {service.location}
-                        </p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-sm text-[#6B6F5E]">
-                    {service.category}
-                  </TableCell>
-                  <TableCell className="font-semibold text-[#2B2F1E] whitespace-nowrap">
-                    {formatCurrency(service.price)}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={service.status} />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={service.isActive}
-                        disabled={
-                          service.status === "rejected" ||
-                          togglingId === service._id
-                        }
-                        onCheckedChange={() =>
-                          void handleToggleAvailability(service)
-                        }
-                        aria-label={`Toggle availability for ${service.serviceName}`}
-                      />
-                      <span className="text-xs text-[#6B6F5E]">
-                        {service.status === "rejected"
-                          ? "Hidden"
-                          : service.isActive
-                            ? "Active"
-                            : "Paused"}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-1.5">
-                      <Button
-                        variant="outline"
-                        size="icon-sm"
-                        title="View Service"
-                        aria-label={`View ${service.serviceName}`}
-                        className="border-[#DCE0C8]"
-                        render={<Link href={`/services/${service._id}`} />}
-                        nativeButton={false}
-                      >
-                        <ExternalLink className="size-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-sm"
-                        title="Edit Service"
-                        aria-label={`Edit ${service.serviceName}`}
-                        onClick={() => setEditingService(service)}
-                        className="border-[#DCE0C8]"
-                      >
-                        <Pencil className="size-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-sm"
-                        title="Delete Service"
-                        aria-label={`Delete ${service.serviceName}`}
-                        onClick={() => setDeleteTarget(service)}
-                        className="border-red-200 text-red-700 hover:bg-red-50"
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
+        <>
+          {/* Mobile Vertical Cards */}
+          <div className="space-y-4 md:hidden">
+            {services.map((service) => (
+              <div
+                key={service._id}
+                className="rounded-2xl border border-[#E3E5D3] bg-white p-4 shadow-xs space-y-4"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-[#E3E5D3] bg-[#EEF1E1]">
+                    <Image
+                      src={
+                        service.images?.[0] || "/images/categories/venues.jpg"
+                      }
+                      alt={service.serviceName}
+                      fill
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold leading-snug text-[#2B2F1E]">
+                      {service.serviceName}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#6B6F5E]">
+                      {service.category} • {service.location}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-[#6B7B3A]">
+                      {formatCurrency(service.price)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between rounded-xl border border-[#E3E5D3] bg-[#FAF8F1] px-3.5 py-2.5">
+                  <StatusBadge status={service.status} />
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      checked={service.isActive}
+                      disabled={
+                        service.status === "rejected" ||
+                        togglingId === service._id
+                      }
+                      onCheckedChange={() =>
+                        void handleToggleAvailability(service)
+                      }
+                      aria-label={`Toggle availability for ${service.serviceName}`}
+                    />
+                    <span className="text-xs font-medium text-[#6B6F5E]">
+                      {service.status === "rejected"
+                        ? "Hidden"
+                        : service.isActive
+                          ? "Active"
+                          : "Paused"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    className="flex-1 border-[#DCE0C8]"
+                    render={<Link href={`/services/${service._id}`} />}
+                    nativeButton={false}
+                  >
+                    <ExternalLink className="mr-1.5 size-4" />
+                    View
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setEditingService(service)}
+                    className="flex-1 border-[#DCE0C8]"
+                  >
+                    <Pencil className="mr-1.5 size-4" />
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setDeleteTarget(service)}
+                    className="border-red-200 text-red-700 hover:bg-red-50"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div
+            role="region"
+            tabIndex={0}
+            aria-label="Vendor services list"
+            className="wedplan-table-wrap hidden rounded-2xl border border-[#E3E5D3] bg-white shadow-xs md:block"
+          >
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
+                  <TableHead className="w-[34%]">Service</TableHead>
+                  <TableHead className="w-[18%]">Category</TableHead>
+                  <TableHead className="w-[11%]">Price</TableHead>
+                  <TableHead className="w-[11%]">Approval</TableHead>
+                  <TableHead className="w-[12%]">Available</TableHead>
+                  <TableHead className="w-[14%] text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {services.map((service) => (
+                  <TableRow key={service._id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-[#E3E5D3] bg-[#EEF1E1]">
+                          <Image
+                            src={
+                              service.images?.[0] ||
+                              "/images/categories/venues.jpg"
+                            }
+                            alt={service.serviceName}
+                            fill
+                            sizes="48px"
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium leading-snug text-[#2B2F1E]">
+                            {service.serviceName}
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#6B6F5E]">
+                            {service.location}
+                          </p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-[#6B6F5E]">
+                      {service.category}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap font-semibold text-[#2B2F1E]">
+                      {formatCurrency(service.price)}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={service.status} />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={service.isActive}
+                          disabled={
+                            service.status === "rejected" ||
+                            togglingId === service._id
+                          }
+                          onCheckedChange={() =>
+                            void handleToggleAvailability(service)
+                          }
+                          aria-label={`Toggle availability for ${service.serviceName}`}
+                        />
+                        <span className="text-xs text-[#6B6F5E]">
+                          {service.status === "rejected"
+                            ? "Hidden"
+                            : service.isActive
+                              ? "Active"
+                              : "Paused"}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-1.5">
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          title="View Service"
+                          aria-label={`View ${service.serviceName}`}
+                          className="border-[#DCE0C8]"
+                          render={<Link href={`/services/${service._id}`} />}
+                          nativeButton={false}
+                        >
+                          <ExternalLink className="size-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-sm"
+                          title="Edit Service"
+                          aria-label={`Edit ${service.serviceName}`}
+                          onClick={() => setEditingService(service)}
+                          className="border-[#DCE0C8]"
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-sm"
+                          title="Delete Service"
+                          aria-label={`Delete ${service.serviceName}`}
+                          onClick={() => setDeleteTarget(service)}
+                          className="border-red-200 text-red-700 hover:bg-red-50"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
 
       {/* Edit Service Dialog */}

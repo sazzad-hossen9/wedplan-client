@@ -66,3 +66,4 @@ export async function deleteService(serviceId: string) {
     method: "DELETE",
   });
 }
+

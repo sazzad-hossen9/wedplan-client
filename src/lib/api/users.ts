@@ -37,3 +37,4 @@ export async function getVendorStats() {
 export async function getAdminStats() {
   return apiRequest<TAdminStats>("/stats/admin");
 }
+

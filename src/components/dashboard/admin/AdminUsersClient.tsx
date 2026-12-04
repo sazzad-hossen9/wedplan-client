@@ -186,111 +186,197 @@ export function AdminUsersClient() {
           </p>
         </div>
       ) : (
-        <div
-          role="region"
-          tabIndex={0}
-          aria-label="Registered users table"
-          className="wedplan-table-wrap rounded-2xl border border-[#E3E5D3] bg-white shadow-xs"
-        >
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
-                <TableHead className="w-[38%]">User</TableHead>
-                <TableHead className="w-[12%]">Role</TableHead>
-                <TableHead className="w-[14%]">Plan</TableHead>
-                <TableHead className="w-[12%]">Status</TableHead>
-                <TableHead className="w-[24%] text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {users.map((u) => (
-                <TableRow key={u.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="size-9 shrink-0 border border-[#E3E5D3]">
-                        <AvatarImage src={u.image || undefined} alt={u.name} />
-                        <AvatarFallback className="bg-[#EEF1E1] text-xs font-semibold text-[#4F5D2A]">
-                          {getInitials(u.name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <p className="font-medium leading-snug text-[#2B2F1E]">
-                          {u.name}
-                          {u.businessName ? (
-                            <span className="ml-1.5 text-xs font-normal text-[#6B6F5E]">
-                              ({u.businessName})
-                            </span>
-                          ) : null}
+        <>
+          {/* Mobile Vertical Cards */}
+          <div className="space-y-4 md:hidden">
+            {users.map((u) => (
+              <div
+                key={u.id}
+                className="rounded-2xl border border-[#E3E5D3] bg-white p-4 shadow-xs space-y-3.5"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar className="size-11 shrink-0 border border-[#E3E5D3]">
+                      <AvatarImage src={u.image || undefined} alt={u.name} />
+                      <AvatarFallback className="bg-[#EEF1E1] text-xs font-semibold text-[#4F5D2A]">
+                        {getInitials(u.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="font-semibold leading-snug text-[#2B2F1E]">
+                        {u.name}
+                      </p>
+                      <p className="break-all text-xs text-[#6B6F5E]">
+                        {u.email}
+                      </p>
+                      {u.businessName && (
+                        <p className="mt-0.5 text-xs text-[#6B6F5E]">
+                          {u.businessName}
                         </p>
-                        <p className="break-all text-xs text-[#6B6F5E]">
-                          {u.email}
-                        </p>
-                      </div>
+                      )}
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <span className="rounded-full bg-[#EEF1E1] px-3 py-1 text-xs font-semibold capitalize text-[#4F5D2A]">
-                      {u.role}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    {u.role === "vendor" ? (
-                      u.isPremium ? (
-                        <PremiumBadge compact />
-                      ) : (
-                        <span className="text-sm text-[#6B6F5E]">Free</span>
-                      )
+                  </div>
+                  <StatusBadge status={u.isBlocked ? "blocked" : "active"} />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E3E5D3] bg-[#FAF8F1] px-3.5 py-2.5 text-xs">
+                  <span className="rounded-full bg-[#EEF1E1] px-3 py-1 font-semibold capitalize text-[#4F5D2A]">
+                    {u.role}
+                  </span>
+                  {u.role === "vendor" &&
+                    (u.isPremium ? (
+                      <PremiumBadge compact />
                     ) : (
-                      <span className="text-sm text-[#6B6F5E]">—</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={u.isBlocked ? "blocked" : "active"} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex flex-wrap justify-end gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => void openUserDetails(u)}
-                        className="border-[#DCE0C8]"
-                      >
-                        <Eye className="mr-1.5 size-4" />
-                        View
-                      </Button>
-                      {u.role !== "admin" && (
+                      <span className="text-[#6B6F5E]">Free Plan</span>
+                    ))}
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void openUserDetails(u)}
+                    className="flex-1 border-[#DCE0C8]"
+                  >
+                    <Eye className="mr-1.5 size-4" />
+                    View
+                  </Button>
+                  {u.role !== "admin" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setBlockTarget(u)}
+                      className={`flex-1 ${
+                        u.isBlocked
+                          ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                          : "border-red-200 text-red-700 hover:bg-red-50"
+                      }`}
+                    >
+                      {u.isBlocked ? (
+                        <>
+                          <ShieldCheck className="mr-1.5 size-4" />
+                          Unblock
+                        </>
+                      ) : (
+                        <>
+                          <ShieldBan className="mr-1.5 size-4" />
+                          Block
+                        </>
+                      )}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div
+            role="region"
+            tabIndex={0}
+            aria-label="Registered users table"
+            className="wedplan-table-wrap hidden rounded-2xl border border-[#E3E5D3] bg-white shadow-xs md:block"
+          >
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
+                  <TableHead className="w-[38%]">User</TableHead>
+                  <TableHead className="w-[12%]">Role</TableHead>
+                  <TableHead className="w-[14%]">Plan</TableHead>
+                  <TableHead className="w-[12%]">Status</TableHead>
+                  <TableHead className="w-[24%] text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {users.map((u) => (
+                  <TableRow key={u.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar className="size-9 shrink-0 border border-[#E3E5D3]">
+                          <AvatarImage src={u.image || undefined} alt={u.name} />
+                          <AvatarFallback className="bg-[#EEF1E1] text-xs font-semibold text-[#4F5D2A]">
+                            {getInitials(u.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0">
+                          <p className="font-medium leading-snug text-[#2B2F1E]">
+                            {u.name}
+                            {u.businessName ? (
+                              <span className="ml-1.5 text-xs font-normal text-[#6B6F5E]">
+                                ({u.businessName})
+                              </span>
+                            ) : null}
+                          </p>
+                          <p className="break-all text-xs text-[#6B6F5E]">
+                            {u.email}
+                          </p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <span className="rounded-full bg-[#EEF1E1] px-3 py-1 text-xs font-semibold capitalize text-[#4F5D2A]">
+                        {u.role}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      {u.role === "vendor" ? (
+                        u.isPremium ? (
+                          <PremiumBadge compact />
+                        ) : (
+                          <span className="text-sm text-[#6B6F5E]">Free</span>
+                        )
+                      ) : (
+                        <span className="text-sm text-[#6B6F5E]">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={u.isBlocked ? "blocked" : "active"} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex flex-wrap justify-end gap-2">
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => setBlockTarget(u)}
-                          className={
-                            u.isBlocked
-                              ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-                              : "border-red-200 text-red-700 hover:bg-red-50"
-                          }
+                          onClick={() => void openUserDetails(u)}
+                          className="border-[#DCE0C8]"
                         >
-                          {u.isBlocked ? (
-                            <>
-                              <ShieldCheck className="mr-1.5 size-4" />
-                              Unblock
-                            </>
-                          ) : (
-                            <>
-                              <ShieldBan className="mr-1.5 size-4" />
-                              Block
-                            </>
-                          )}
+                          <Eye className="mr-1.5 size-4" />
+                          View
                         </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                        {u.role !== "admin" && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setBlockTarget(u)}
+                            className={
+                              u.isBlocked
+                                ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                                : "border-red-200 text-red-700 hover:bg-red-50"
+                            }
+                          >
+                            {u.isBlocked ? (
+                              <>
+                                <ShieldCheck className="mr-1.5 size-4" />
+                                Unblock
+                              </>
+                            ) : (
+                              <>
+                                <ShieldBan className="mr-1.5 size-4" />
+                                Block
+                              </>
+                            )}
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
 
       {/* User Details Modal */}

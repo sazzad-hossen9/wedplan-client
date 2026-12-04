@@ -337,41 +337,67 @@ export function VendorSubscriptionClient() {
             No subscription transactions recorded yet.
           </p>
         ) : (
-          <div
-            role="region"
-            tabIndex={0}
-            aria-label="Vendor billing history"
-            className="wedplan-table-wrap mt-4 rounded-xl border border-[#E3E5D3]"
-          >
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
-                  <TableHead>Plan</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.transactions.map((tx) => (
-                  <TableRow key={tx._id}>
-                    <TableCell className="font-medium capitalize text-[#2B2F1E]">
+          <>
+            {/* Mobile Vertical Cards */}
+            <div className="mt-4 space-y-3 md:hidden">
+              {data.transactions.map((tx) => (
+                <div
+                  key={tx._id}
+                  className="rounded-xl border border-[#E3E5D3] bg-[#FAF8F1] p-4 space-y-2 text-sm"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold capitalize text-[#2B2F1E]">
                       {tx.plan} Monthly
-                    </TableCell>
-                    <TableCell className="font-semibold">
+                    </span>
+                    <StatusBadge status={tx.status} />
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-[#6B6F5E]">
+                    <span className="text-sm font-semibold text-[#2B2F1E]">
                       {formatCurrency(tx.amount, tx.currency)}
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge status={tx.status} />
-                    </TableCell>
-                    <TableCell className="text-sm text-[#6B6F5E]">
-                      {formatDisplayDate(tx.createdAt)}
-                    </TableCell>
+                    </span>
+                    <span>{formatDisplayDate(tx.createdAt)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div
+              role="region"
+              tabIndex={0}
+              aria-label="Vendor billing history"
+              className="wedplan-table-wrap mt-4 hidden rounded-xl border border-[#E3E5D3] md:block"
+            >
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
+                    <TableHead>Plan</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Date</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {data.transactions.map((tx) => (
+                    <TableRow key={tx._id}>
+                      <TableCell className="font-medium capitalize text-[#2B2F1E]">
+                        {tx.plan} Monthly
+                      </TableCell>
+                      <TableCell className="font-semibold">
+                        {formatCurrency(tx.amount, tx.currency)}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge status={tx.status} />
+                      </TableCell>
+                      <TableCell className="text-sm text-[#6B6F5E]">
+                        {formatDisplayDate(tx.createdAt)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </>
         )}
       </section>
 
