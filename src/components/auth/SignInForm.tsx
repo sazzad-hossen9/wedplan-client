@@ -87,7 +87,7 @@ export function SignInForm() {
   return (
     <div className="rounded-3xl border border-[#E3E5D3] bg-white p-7 shadow-sm sm:p-8">
       <div className="flex flex-col items-center text-center">
-        <Logo />
+        <Logo size="lg" />
         <h1 className="mt-5 font-serif text-3xl font-semibold text-[#2B2F1E]">
           Welcome Back!
         </h1>

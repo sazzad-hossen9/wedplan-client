@@ -66,8 +66,8 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E3E5D3] bg-[#FAF8F1]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Logo />
+      <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Logo size="md" />
 
         {/* Desktop Nav */}
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">

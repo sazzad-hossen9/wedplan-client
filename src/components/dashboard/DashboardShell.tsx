@@ -177,11 +177,10 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
-                  active
+                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${active
                     ? "bg-[#6B7B3A] text-white shadow-xs"
                     : "text-[#EEF1E1]/85 hover:bg-white/10 hover:text-white"
-                }`}
+                  }`}
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
                 <span>{item.label}</span>
@@ -248,7 +247,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
               </Sheet>
             </div>
             <div className="lg:hidden">
-              <Logo />
+              <Logo size="sm" />
             </div>
             <div className="hidden lg:block">
               <p className="text-xs font-medium uppercase tracking-wider text-[#6B7B3A]">
