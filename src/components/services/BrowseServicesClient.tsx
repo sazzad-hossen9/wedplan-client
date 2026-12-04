@@ -128,31 +128,32 @@ export function BrowseServicesClient() {
   return (
     <div className="pb-16">
       {/* Header Banner */}
-      <section className="border-b border-[#E3E5D3] bg-[#EEF1E1]/60">
-        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-8">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#6B7B3A]">
+      <section className="relative overflow-hidden border-b border-[#E3E5D3] bg-[#2B2F1E]">
+        <Image
+          src="/images/services/venue-1.jpg"
+          alt="Botanical outdoor wedding ceremony and floral tablescape"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#1F2414]/88 via-[#2E361D]/74 to-[#4F5D2A]/40"
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#E3C789]">
               Curated Marketplace
             </p>
-            <h1 className="mt-1.5 font-serif text-3xl font-semibold text-[#2B2F1E] sm:text-4xl">
+            <h1 className="mt-2 font-serif text-3xl font-semibold text-white sm:text-4xl lg:text-5xl">
               Browse Wedding Services
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-[#6B6F5E] sm:text-base">
+            <p className="mt-3 text-base leading-relaxed text-[#EEF1E1]/90">
               Explore approved wedding photographers, venues, florists,
               caterers, stylists, and fashion ateliers. Filter by category,
               location, or price to find your match.
             </p>
-          </div>
-          <div className="hidden lg:col-span-4 lg:block">
-            <div className="relative h-32 w-full overflow-hidden rounded-2xl border border-[#E3E5D3] shadow-xs">
-              <Image
-                src="/images/hero/browse-flowers.jpg"
-                alt="Ivory and greenery wedding bouquet"
-                fill
-                sizes="360px"
-                className="object-cover"
-              />
-            </div>
           </div>
         </div>
       </section>

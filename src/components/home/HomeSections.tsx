@@ -79,33 +79,51 @@ export function HomeSections({
   return (
     <MotionConfig reducedMotion="user">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden border-b border-[#E3E5D3] bg-[#EEF1E1]/60">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
+      <section className="relative flex min-h-[520px] items-center overflow-hidden border-b border-[#E3E5D3] bg-[#2B2F1E] lg:min-h-[580px]">
+        <Image
+          src="/images/hero/hero-couple.jpg"
+          alt="Bride and groom celebrating outdoors in a sunlit botanical wedding garden"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#1F2414]/88 via-[#2E361D]/72 to-[#4F5D2A]/30"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#1F2414]/55 via-transparent to-[#1F2414]/20"
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: "easeOut" }}
-            className="lg:col-span-6 space-y-6"
+            className="max-w-2xl space-y-6"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#6B7B3A]/25 bg-white/80 px-3.5 py-1 text-xs font-medium text-[#4F5D2A]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#FAF8F1]/30 bg-[#FAF8F1]/12 px-4 py-1.5 text-xs font-medium tracking-wide text-[#FAF8F1] backdrop-blur-sm">
               Botanical Wedding Planning Platform
             </span>
 
-            <h1 className="font-serif text-4xl font-semibold leading-[1.12] text-[#2B2F1E] sm:text-5xl lg:text-[3.25rem]">
+            <h1 className="font-serif text-4xl font-semibold leading-[1.12] text-white sm:text-5xl lg:text-[3.5rem]">
               Plan Your Perfect Wedding with{" "}
-              <span className="text-[#6B7B3A]">WedPlan</span>
+              <span className="text-[#E3C789]">WedPlan</span>
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-[#6B6F5E] sm:text-lg">
+            <p className="max-w-xl text-base leading-relaxed text-[#EEF1E1]/92 sm:text-lg">
               Discover trusted wedding vendors, explore curated venues and
               floral artistry, and manage every booking request in one serene,
               organized place.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Button
                 size="lg"
-                className="rounded-xl bg-[#6B7B3A] px-7 py-3.5 text-base font-medium text-white shadow-xs hover:bg-[#4F5D2A]"
+                className="rounded-xl bg-[#6B7B3A] px-7 py-3.5 text-base font-medium text-white shadow-md hover:bg-[#4F5D2A]"
                 render={<Link href="/services" />}
                 nativeButton={false}
               >
@@ -115,32 +133,12 @@ export function HomeSections({
               <Button
                 size="lg"
                 variant="outline"
-                className="rounded-xl border-[#6B7B3A]/35 bg-white/80 px-6 py-3.5 text-base font-medium text-[#4F5D2A] hover:bg-[#EEF1E1]"
+                className="rounded-xl border-[#FAF8F1]/45 bg-[#FAF8F1]/12 px-6 py-3.5 text-base font-medium text-white backdrop-blur-sm hover:bg-[#FAF8F1]/22 hover:text-white"
                 render={<Link href="/sign-up" />}
                 nativeButton={false}
               >
                 Join as a Vendor
               </Button>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-            className="lg:col-span-6"
-          >
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-[#E3E5D3] bg-[#EEF1E1] shadow-lg">
-              <Image
-                src="/images/hero/hero-couple.jpg"
-                alt="Bride and groom celebrating outdoors in a sunlit botanical wedding garden"
-                fill
-                priority
-                fetchPriority="high"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2B2F1E]/25 via-transparent to-transparent" />
             </div>
           </motion.div>
         </div>
