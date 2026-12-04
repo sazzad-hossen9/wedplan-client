@@ -31,10 +31,20 @@ import {
 } from "@/components/ui/sheet";
 import { Logo } from "./Logo";
 
-const NAV_LINKS = [
+const BASE_NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Browse Services" },
 ];
+
+function getRoleNavLink(role?: string) {
+  if (role === "vendor") {
+    return { href: "/dashboard/vendor/add-service", label: "Add Service" };
+  }
+  if (role === "admin") {
+    return { href: "/dashboard/admin", label: "Dashboard" };
+  }
+  return { href: "/dashboard/customer/bookings", label: "My Bookings" };
+}
 
 export function Navbar() {
   const pathname = usePathname();
@@ -48,6 +58,9 @@ export function Navbar() {
   const dashboardHref = getDashboardPathForRole(role);
   const profileHref =
     role === "admin" ? "/dashboard/admin" : `/dashboard/${role}/profile`;
+  const navLinks = user
+    ? [...BASE_NAV_LINKS, getRoleNavLink(role)]
+    : BASE_NAV_LINKS;
 
   async function handleLogout() {
     setSigningOut(true);
@@ -71,7 +84,7 @@ export function Navbar() {
 
         {/* Desktop Nav */}
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => {
+          {navLinks.map((link) => {
             const active =
               link.href === "/"
                 ? pathname === "/"
@@ -200,7 +213,7 @@ export function Navbar() {
                 </SheetTitle>
               </SheetHeader>
               <div className="mt-6 flex flex-col gap-2">
-                {NAV_LINKS.map((link) => {
+                {navLinks.map((link) => {
                   const active =
                     link.href === "/"
                       ? pathname === "/"
