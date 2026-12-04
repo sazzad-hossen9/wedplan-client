@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getDashboardPathForRole } from "@/lib/constants";
-import type { ApiResponse, ServiceItem, UserRole } from "@/types";
+import type { ApiResponse, ServiceItem, TTestimonial, UserRole } from "@/types";
 import { API_BASE_URL } from "./config";
 
 export async function getServerSession() {
@@ -94,6 +94,19 @@ export async function fetchCategoryCounts(): Promise<
     const json = (await res.json()) as ApiResponse<
       Array<{ name: string; count: number }>
     >;
+    return json.data || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchPublicTestimonials(): Promise<TTestimonial[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/testimonials`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as ApiResponse<TTestimonial[]>;
     return json.data || [];
   } catch {
     return [];

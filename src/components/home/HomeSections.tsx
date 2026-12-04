@@ -9,16 +9,17 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
-  Quote,
 } from "lucide-react";
 import { SERVICE_CATEGORIES } from "@/lib/constants";
-import type { ServiceItem } from "@/types";
+import type { ServiceItem, TTestimonial } from "@/types";
 import { Button } from "@/components/ui/button";
 import { ServiceCard } from "@/components/services/ServiceCard";
+import { TestimonialsSection } from "./TestimonialsSection";
 
 interface HomeSectionsProps {
   featuredServices: ServiceItem[];
   categoryCounts: Record<string, number>;
+  testimonials: TTestimonial[];
 }
 
 const WHY_CHOOSE_ITEMS = [
@@ -48,33 +49,10 @@ const WHY_CHOOSE_ITEMS = [
   },
 ];
 
-const TESTIMONIALS = [
-  {
-    quote:
-      "WedPlan brought calm to our entire wedding timeline. We booked our botanical venue and photographer in one afternoon and tracked every confirmation effortlessly.",
-    name: "Sarah Ahmed",
-    role: "Spring Garden Bride",
-    avatar: "/images/avatars/avatar-1.jpg",
-  },
-  {
-    quote:
-      "Having clear pricing, verified vendors, and instant status updates meant zero guesswork. Our catering and floral teams coordinated seamlessly.",
-    name: "Daniel Morales",
-    role: "Autumn Estate Groom",
-    avatar: "/images/avatars/avatar-2.jpg",
-  },
-  {
-    quote:
-      "From bridal styling to reception decor, every service matched our olive-and-ivory aesthetic. Planning felt joyful instead of overwhelming.",
-    name: "Nadia Rahman",
-    role: "Botanical Courtyard Bride",
-    avatar: "/images/avatars/avatar-3.jpg",
-  },
-];
-
 export function HomeSections({
   featuredServices,
   categoryCounts,
+  testimonials,
 }: HomeSectionsProps) {
   return (
     <MotionConfig reducedMotion="user">
@@ -306,60 +284,8 @@ export function HomeSections({
         </div>
       </section>
 
-      {/* Customer Testimonials */}
-      <section className="border-t border-[#E3E5D3] bg-[#EEF1E1]/45 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#6B7B3A]">
-              Real Celebrations
-            </p>
-            <h2 className="mt-1.5 font-serif text-3xl font-semibold text-[#2B2F1E] sm:text-4xl">
-              Loved by Couples & Vendors
-            </h2>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {TESTIMONIALS.map((t, index) => (
-              <motion.figure
-                key={t.name}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: index * 0.07 }}
-                className="flex flex-col justify-between rounded-2xl border border-[#E3E5D3] bg-white p-6 shadow-xs"
-              >
-                <div>
-                  <Quote
-                    className="size-7 text-[#6B7B3A]/35"
-                    aria-hidden="true"
-                  />
-                  <blockquote className="mt-3 text-sm leading-relaxed text-[#2B2F1E]/90">
-                    &ldquo;{t.quote}&rdquo;
-                  </blockquote>
-                </div>
-                <figcaption className="mt-6 flex items-center gap-3 border-t border-[#E3E5D3]/70 pt-4">
-                  <div className="relative size-10 overflow-hidden rounded-full border border-[#E3E5D3]">
-                    <Image
-                      src={t.avatar}
-                      alt={t.name}
-                      fill
-                      loading="lazy"
-                      sizes="40px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-[#2B2F1E]">
-                      {t.name}
-                    </p>
-                    <p className="text-xs text-[#6B6F5E]">{t.role}</p>
-                  </div>
-                </figcaption>
-              </motion.figure>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Customer & Vendor Testimonials (Live from MongoDB + Auto-Rotating) */}
+      <TestimonialsSection initialTestimonials={testimonials} />
     </MotionConfig>
   );
 }

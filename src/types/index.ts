@@ -241,6 +241,17 @@ export type TPaymentSessionStatus = {
   } | null;
 };
 
+export type TTestimonial = {
+  _id: string;
+  userId: string | null;
+  name: string;
+  roleLabel: string;
+  image: string | null;
+  rating: number;
+  quote: string;
+  createdAt: string | null;
+};
+
 export type TCommonApiResponse<T> = {
   success: boolean;
   message: string;
