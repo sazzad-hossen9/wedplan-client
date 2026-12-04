@@ -174,21 +174,19 @@ export function CustomerBookingsClient() {
           <Table>
             <TableHeader>
               <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
-                <TableHead>Service</TableHead>
-                <TableHead>Vendor</TableHead>
-                <TableHead>Event Date</TableHead>
-                <TableHead>Event Location</TableHead>
-                <TableHead>Requested On</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="w-[28%]">Service</TableHead>
+                <TableHead className="w-[22%]">Vendor</TableHead>
+                <TableHead className="w-[22%]">Event Details</TableHead>
+                <TableHead className="w-[10%]">Status</TableHead>
+                <TableHead className="w-[18%] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {bookings.map((booking) => (
                 <TableRow key={booking._id}>
                   <TableCell>
-                    <div className="flex items-center gap-3 min-w-44">
-                      <div className="relative size-11 shrink-0 overflow-hidden rounded-lg border border-[#E3E5D3] bg-[#EEF1E1]">
+                    <div className="flex items-center gap-3">
+                      <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-[#E3E5D3] bg-[#EEF1E1]">
                         <Image
                           src={
                             booking.service?.images?.[0] ||
@@ -196,16 +194,16 @@ export function CustomerBookingsClient() {
                           }
                           alt={booking.service?.serviceName || "Service"}
                           fill
-                          sizes="44px"
+                          sizes="48px"
                           className="object-cover"
                         />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-[#2B2F1E]">
+                        <p className="font-medium leading-snug text-[#2B2F1E]">
                           {booking.service?.serviceName || "Unavailable Service"}
                         </p>
                         {booking.service?.price !== undefined && (
-                          <p className="text-xs text-[#6B6F5E]">
+                          <p className="mt-0.5 text-sm font-medium text-[#6B7B3A]">
                             {formatCurrency(booking.service.price)}
                           </p>
                         )}
@@ -213,31 +211,35 @@ export function CustomerBookingsClient() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="min-w-32">
-                      <p className="text-sm font-medium text-[#2B2F1E]">
+                    <div className="min-w-0">
+                      <p className="font-medium leading-snug text-[#2B2F1E]">
                         {booking.vendor?.businessName ||
                           booking.vendor?.name ||
                           "Vendor"}
                       </p>
-                      <p className="text-xs text-[#6B6F5E]">
+                      <p className="mt-0.5 break-all text-xs text-[#6B6F5E]">
                         {booking.vendor?.email}
                       </p>
                     </div>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">
-                    {formatDisplayDate(booking.eventDate)}
-                  </TableCell>
-                  <TableCell className="max-w-44 truncate text-sm text-[#6B6F5E]">
-                    {booking.eventLocation}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs text-[#6B6F5E]">
-                    {formatDisplayDate(booking.createdAt)}
+                  <TableCell>
+                    <div className="space-y-0.5">
+                      <p className="font-medium text-[#2B2F1E]">
+                        {formatDisplayDate(booking.eventDate)}
+                      </p>
+                      <p className="text-sm text-[#6B6F5E]">
+                        {booking.eventLocation}
+                      </p>
+                      <p className="text-xs text-[#6B6F5E]/85">
+                        Requested {formatDisplayDate(booking.createdAt)}
+                      </p>
+                    </div>
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={booking.status} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-wrap justify-end gap-2">
                       <Button
                         type="button"
                         variant="outline"
@@ -245,7 +247,7 @@ export function CustomerBookingsClient() {
                         onClick={() => setSelectedBooking(booking)}
                         className="border-[#DCE0C8]"
                       >
-                        <Eye className="mr-1.5 size-3.5" />
+                        <Eye className="mr-1.5 size-4" />
                         Details
                       </Button>
                       {booking.status === "pending" && (
@@ -256,7 +258,7 @@ export function CustomerBookingsClient() {
                           onClick={() => setCancelTarget(booking)}
                           className="border-red-200 text-red-700 hover:bg-red-50"
                         >
-                          <XCircle className="mr-1.5 size-3.5" />
+                          <XCircle className="mr-1.5 size-4" />
                           Cancel
                         </Button>
                       )}

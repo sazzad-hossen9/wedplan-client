@@ -233,19 +233,18 @@ export function AdminServicesClient() {
           <Table>
             <TableHeader>
               <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
-                <TableHead>Service</TableHead>
-                <TableHead>Vendor</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Availability</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="w-[30%]">Service</TableHead>
+                <TableHead className="w-[22%]">Vendor</TableHead>
+                <TableHead className="w-[10%]">Price</TableHead>
+                <TableHead className="w-[14%]">Status</TableHead>
+                <TableHead className="w-[24%] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {services.map((service) => (
                 <TableRow key={service._id}>
                   <TableCell>
-                    <div className="flex items-center gap-3 min-w-52">
+                    <div className="flex items-center gap-3">
                       <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-[#E3E5D3] bg-[#EEF1E1]">
                         <Image
                           src={
@@ -259,26 +258,26 @@ export function AdminServicesClient() {
                         />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-[#2B2F1E]">
+                        <p className="font-medium leading-snug text-[#2B2F1E]">
                           {service.serviceName}
                         </p>
-                        <p className="truncate text-xs text-[#6B6F5E]">
+                        <p className="mt-0.5 text-xs text-[#6B6F5E]">
                           {service.category} • {service.location}
                         </p>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="min-w-36">
-                      <div className="flex items-center gap-1.5">
-                        <p className="truncate text-sm font-medium text-[#2B2F1E]">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="font-medium leading-snug text-[#2B2F1E]">
                           {service.vendor?.businessName ||
                             service.vendor?.name ||
                             "Vendor"}
                         </p>
                         {service.vendor?.isPremium && <PremiumBadge compact />}
                       </div>
-                      <p className="truncate text-xs text-[#6B6F5E]">
+                      <p className="break-all text-xs text-[#6B6F5E]">
                         {service.vendor?.email}
                       </p>
                     </div>
@@ -287,15 +286,15 @@ export function AdminServicesClient() {
                     {formatCurrency(service.price)}
                   </TableCell>
                   <TableCell>
-                    <StatusBadge status={service.status} />
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge
-                      status={service.isActive ? "active" : "paused"}
-                    />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusBadge status={service.status} />
+                      <StatusBadge
+                        status={service.isActive ? "active" : "paused"}
+                      />
+                    </div>
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end gap-1.5">
+                    <div className="flex flex-wrap justify-end gap-1.5">
                       <Button
                         variant="outline"
                         size="icon-sm"
@@ -305,7 +304,7 @@ export function AdminServicesClient() {
                         render={<Link href={`/services/${service._id}`} />}
                         nativeButton={false}
                       >
-                        <ExternalLink className="size-3.5" />
+                        <ExternalLink className="size-4" />
                       </Button>
 
                       {service.status !== "approved" && (
@@ -318,7 +317,7 @@ export function AdminServicesClient() {
                           }
                           className="bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
                         >
-                          <Check className="mr-1 size-3.5" />
+                          <Check className="mr-1 size-4" />
                           Approve
                         </Button>
                       )}
@@ -334,7 +333,7 @@ export function AdminServicesClient() {
                           }
                           className="border-amber-300 text-amber-800 hover:bg-amber-50"
                         >
-                          <X className="mr-1 size-3.5" />
+                          <X className="mr-1 size-4" />
                           Reject
                         </Button>
                       )}
@@ -348,7 +347,7 @@ export function AdminServicesClient() {
                         onClick={() => setDeleteTarget(service)}
                         className="border-red-200 text-red-700 hover:bg-red-50"
                       >
-                        <Trash2 className="size-3.5" />
+                        <Trash2 className="size-4" />
                       </Button>
                     </div>
                   </TableCell>

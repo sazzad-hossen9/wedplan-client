@@ -202,42 +202,41 @@ export function AdminUsersClient() {
           <Table>
             <TableHeader>
               <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
-                <TableHead>User</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Plan</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="w-[38%]">User</TableHead>
+                <TableHead className="w-[12%]">Role</TableHead>
+                <TableHead className="w-[14%]">Plan</TableHead>
+                <TableHead className="w-[12%]">Status</TableHead>
+                <TableHead className="w-[24%] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {users.map((u) => (
                 <TableRow key={u.id}>
                   <TableCell>
-                    <div className="flex items-center gap-2.5 min-w-40">
-                      <Avatar className="size-8 border border-[#E3E5D3]">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="size-9 shrink-0 border border-[#E3E5D3]">
                         <AvatarImage src={u.image || undefined} alt={u.name} />
-                        <AvatarFallback className="bg-[#EEF1E1] text-[10px] font-semibold text-[#4F5D2A]">
+                        <AvatarFallback className="bg-[#EEF1E1] text-xs font-semibold text-[#4F5D2A]">
                           {getInitials(u.name)}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-[#2B2F1E]">
+                        <p className="font-medium leading-snug text-[#2B2F1E]">
                           {u.name}
+                          {u.businessName ? (
+                            <span className="ml-1.5 text-xs font-normal text-[#6B6F5E]">
+                              ({u.businessName})
+                            </span>
+                          ) : null}
                         </p>
-                        {u.businessName && (
-                          <p className="truncate text-xs text-[#6B6F5E]">
-                            {u.businessName}
-                          </p>
-                        )}
+                        <p className="break-all text-xs text-[#6B6F5E]">
+                          {u.email}
+                        </p>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm text-[#6B6F5E]">
-                    {u.email}
-                  </TableCell>
                   <TableCell>
-                    <span className="rounded-full bg-[#EEF1E1] px-2.5 py-0.5 text-xs font-medium capitalize text-[#4F5D2A]">
+                    <span className="rounded-full bg-[#EEF1E1] px-3 py-1 text-xs font-semibold capitalize text-[#4F5D2A]">
                       {u.role}
                     </span>
                   </TableCell>
@@ -246,17 +245,17 @@ export function AdminUsersClient() {
                       u.isPremium ? (
                         <PremiumBadge compact />
                       ) : (
-                        <span className="text-xs text-[#6B6F5E]">Free</span>
+                        <span className="text-sm text-[#6B6F5E]">Free</span>
                       )
                     ) : (
-                      <span className="text-xs text-[#6B6F5E]">—</span>
+                      <span className="text-sm text-[#6B6F5E]">—</span>
                     )}
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={u.isBlocked ? "blocked" : "active"} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-wrap justify-end gap-2">
                       <Button
                         type="button"
                         variant="outline"
@@ -264,7 +263,7 @@ export function AdminUsersClient() {
                         onClick={() => void openUserDetails(u)}
                         className="border-[#DCE0C8]"
                       >
-                        <Eye className="mr-1.5 size-3.5" />
+                        <Eye className="mr-1.5 size-4" />
                         View
                       </Button>
                       {u.role !== "admin" && (
@@ -281,12 +280,12 @@ export function AdminUsersClient() {
                         >
                           {u.isBlocked ? (
                             <>
-                              <ShieldCheck className="mr-1.5 size-3.5" />
+                              <ShieldCheck className="mr-1.5 size-4" />
                               Unblock
                             </>
                           ) : (
                             <>
-                              <ShieldBan className="mr-1.5 size-3.5" />
+                              <ShieldBan className="mr-1.5 size-4" />
                               Block
                             </>
                           )}

@@ -430,7 +430,7 @@ export function ServiceDetailsClient({
                   <Button
                     type="submit"
                     disabled={submitting}
-                    className="h-11 w-full bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
+                    className="w-full bg-[#6B7B3A] py-3 text-white hover:bg-[#4F5D2A]"
                   >
                     {submitting ? (
                       <>
@@ -450,3 +450,4 @@ export function ServiceDetailsClient({
     </div>
   );
 }
+

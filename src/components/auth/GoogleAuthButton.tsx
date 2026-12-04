@@ -42,7 +42,7 @@ export function GoogleAuthButton({
       variant="outline"
       disabled={loading}
       onClick={handleGoogleAuth}
-      className="h-10 w-full border-[#DCE0C8] bg-white text-[#2B2F1E] hover:bg-[#EEF1E1]/50"
+      className="w-full border-[#DCE0C8] bg-white py-3 text-[#2B2F1E] hover:bg-[#EEF1E1]/50"
     >
       {loading ? (
         <Loader2 className="mr-2 size-4 animate-spin" />
@@ -74,3 +74,4 @@ export function GoogleAuthButton({
     </Button>
   );
 }
+

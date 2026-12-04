@@ -45,3 +45,4 @@ export function Logo({ variant = "dark", href = "/" }: LogoProps) {
     </Link>
   );
 }
+

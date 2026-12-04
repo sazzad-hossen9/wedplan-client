@@ -249,7 +249,7 @@ export function ProfileSettingsView() {
           <Button
             type="submit"
             disabled={saving}
-            className="h-10 bg-[#6B7B3A] px-6 text-white hover:bg-[#4F5D2A]"
+            className="bg-[#6B7B3A] px-7 py-3 text-white hover:bg-[#4F5D2A]"
           >
             {saving ? (
               <>

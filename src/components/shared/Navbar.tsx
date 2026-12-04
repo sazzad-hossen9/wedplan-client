@@ -81,10 +81,10 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                className={`rounded-lg px-4 py-2.5 text-[15px] font-medium transition-colors ${
                   active
                     ? "bg-[#EEF1E1] text-[#4F5D2A] underline decoration-[#6B7B3A] decoration-2 underline-offset-4"
-                    : "text-[#2B2F1E]/80 hover:bg-[#EEF1E1]/60 hover:text-[#4F5D2A]"
+                    : "text-[#2B2F1E]/85 hover:bg-[#EEF1E1]/60 hover:text-[#4F5D2A]"
                 }`}
               >
                 {link.label}
@@ -310,3 +310,4 @@ export function Navbar() {
     </header>
   );
 }
+

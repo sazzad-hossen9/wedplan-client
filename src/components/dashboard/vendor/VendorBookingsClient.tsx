@@ -180,65 +180,69 @@ export function VendorBookingsClient() {
           <Table>
             <TableHeader>
               <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
-                <TableHead>Customer</TableHead>
-                <TableHead>Service</TableHead>
-                <TableHead>Event Date</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Message</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="w-[22%]">Customer</TableHead>
+                <TableHead className="w-[22%]">Service</TableHead>
+                <TableHead className="w-[24%]">Event Details</TableHead>
+                <TableHead className="w-[10%]">Status</TableHead>
+                <TableHead className="w-[22%] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {bookings.map((booking) => (
                 <TableRow key={booking._id}>
                   <TableCell>
-                    <div className="flex items-center gap-2.5 min-w-40">
-                      <Avatar className="size-8 border border-[#E3E5D3]">
+                    <div className="flex items-center gap-2.5">
+                      <Avatar className="size-9 shrink-0 border border-[#E3E5D3]">
                         <AvatarImage
                           src={booking.customer?.image || undefined}
                           alt={booking.customer?.name || "Customer"}
                         />
-                        <AvatarFallback className="bg-[#EEF1E1] text-[10px] font-semibold text-[#4F5D2A]">
+                        <AvatarFallback className="bg-[#EEF1E1] text-xs font-semibold text-[#4F5D2A]">
                           {getInitials(booking.customer?.name)}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[#2B2F1E]">
+                        <p className="font-medium leading-snug text-[#2B2F1E]">
                           {booking.customer?.name || "Customer"}
                         </p>
-                        <p className="truncate text-xs text-[#6B6F5E]">
+                        <p className="break-all text-xs text-[#6B6F5E]">
                           {booking.customer?.email}
                         </p>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="min-w-36">
-                      <p className="truncate text-sm font-medium text-[#2B2F1E]">
+                    <div className="min-w-0">
+                      <p className="font-medium leading-snug text-[#2B2F1E]">
                         {booking.service?.serviceName || "Service"}
                       </p>
                       {booking.service?.price !== undefined && (
-                        <p className="text-xs text-[#6B6F5E]">
+                        <p className="mt-0.5 text-sm font-medium text-[#6B7B3A]">
                           {formatCurrency(booking.service.price)}
                         </p>
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">
-                    {formatDisplayDate(booking.eventDate)}
-                  </TableCell>
-                  <TableCell className="max-w-36 truncate text-sm text-[#6B6F5E]">
-                    {booking.eventLocation}
-                  </TableCell>
-                  <TableCell className="max-w-44 truncate text-xs text-[#6B6F5E]">
-                    {booking.message || "—"}
+                  <TableCell>
+                    <div className="space-y-0.5">
+                      <p className="font-medium text-[#2B2F1E]">
+                        {formatDisplayDate(booking.eventDate)}
+                      </p>
+                      <p className="text-sm text-[#6B6F5E]">
+                        {booking.eventLocation}
+                      </p>
+                      {booking.message && (
+                        <p className="line-clamp-1 text-xs text-[#6B6F5E]/85">
+                          &ldquo;{booking.message}&rdquo;
+                        </p>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={booking.status} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end gap-1.5">
+                    <div className="flex flex-wrap justify-end gap-1.5">
                       <Button
                         type="button"
                         variant="outline"
@@ -248,7 +252,7 @@ export function VendorBookingsClient() {
                         onClick={() => setSelectedBooking(booking)}
                         className="border-[#DCE0C8]"
                       >
-                        <Eye className="size-3.5" />
+                        <Eye className="size-4" />
                       </Button>
                       {booking.status === "pending" && (
                         <>
@@ -263,7 +267,7 @@ export function VendorBookingsClient() {
                             }
                             className="bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
                           >
-                            <Check className="mr-1 size-3.5" />
+                            <Check className="mr-1 size-4" />
                             Accept
                           </Button>
                           <Button
@@ -278,7 +282,7 @@ export function VendorBookingsClient() {
                             }
                             className="border-red-200 text-red-700 hover:bg-red-50"
                           >
-                            <X className="mr-1 size-3.5" />
+                            <X className="mr-1 size-4" />
                             Reject
                           </Button>
                         </>

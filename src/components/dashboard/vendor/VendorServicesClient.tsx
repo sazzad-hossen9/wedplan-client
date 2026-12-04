@@ -261,19 +261,19 @@ export function VendorServicesClient() {
           <Table>
             <TableHeader>
               <TableRow className="bg-[#FAF8F1] hover:bg-[#FAF8F1]">
-                <TableHead>Service</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Approval</TableHead>
-                <TableHead>Available</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="w-[34%]">Service</TableHead>
+                <TableHead className="w-[18%]">Category</TableHead>
+                <TableHead className="w-[11%]">Price</TableHead>
+                <TableHead className="w-[11%]">Approval</TableHead>
+                <TableHead className="w-[12%]">Available</TableHead>
+                <TableHead className="w-[14%] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {services.map((service) => (
                 <TableRow key={service._id}>
                   <TableCell>
-                    <div className="flex items-center gap-3 min-w-48">
+                    <div className="flex items-center gap-3">
                       <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-[#E3E5D3] bg-[#EEF1E1]">
                         <Image
                           src={
@@ -287,10 +287,10 @@ export function VendorServicesClient() {
                         />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-[#2B2F1E]">
+                        <p className="font-medium leading-snug text-[#2B2F1E]">
                           {service.serviceName}
                         </p>
-                        <p className="truncate text-xs text-[#6B6F5E]">
+                        <p className="mt-0.5 text-xs text-[#6B6F5E]">
                           {service.location}
                         </p>
                       </div>
@@ -338,7 +338,7 @@ export function VendorServicesClient() {
                         render={<Link href={`/services/${service._id}`} />}
                         nativeButton={false}
                       >
-                        <ExternalLink className="size-3.5" />
+                        <ExternalLink className="size-4" />
                       </Button>
                       <Button
                         type="button"
@@ -349,7 +349,7 @@ export function VendorServicesClient() {
                         onClick={() => setEditingService(service)}
                         className="border-[#DCE0C8]"
                       >
-                        <Pencil className="size-3.5" />
+                        <Pencil className="size-4" />
                       </Button>
                       <Button
                         type="button"
@@ -360,7 +360,7 @@ export function VendorServicesClient() {
                         onClick={() => setDeleteTarget(service)}
                         className="border-red-200 text-red-700 hover:bg-red-50"
                       >
-                        <Trash2 className="size-3.5" />
+                        <Trash2 className="size-4" />
                       </Button>
                     </div>
                   </TableCell>

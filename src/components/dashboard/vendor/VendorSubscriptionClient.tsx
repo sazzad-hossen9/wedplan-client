@@ -217,7 +217,7 @@ export function VendorSubscriptionClient() {
               type="button"
               variant="outline"
               disabled
-              className="h-11 w-full border-[#DCE0C8] bg-[#FAF8F1] text-[#6B6F5E]"
+              className="w-full border-[#DCE0C8] bg-[#FAF8F1] py-3 text-[#6B6F5E]"
             >
               {isPremium ? "Included in Premium" : "Current Plan"}
             </Button>
@@ -273,7 +273,7 @@ export function VendorSubscriptionClient() {
                 <Button
                   type="button"
                   disabled
-                  className="h-11 w-full bg-[#4F5D2A] text-white"
+                  className="w-full bg-[#4F5D2A] py-3 text-white"
                 >
                   <Crown className="mr-2 size-4 text-[#C8A96A]" />
                   Premium Active
@@ -283,7 +283,7 @@ export function VendorSubscriptionClient() {
                     type="button"
                     variant="outline"
                     onClick={() => setCancelDialogOpen(true)}
-                    className="h-10 w-full border-red-200 text-red-700 hover:bg-red-50"
+                    className="w-full border-red-200 py-3 text-red-700 hover:bg-red-50"
                   >
                     Cancel Subscription
                   </Button>
@@ -294,7 +294,7 @@ export function VendorSubscriptionClient() {
                 type="button"
                 disabled={upgrading}
                 onClick={handleUpgrade}
-                className="h-11 w-full bg-[#6B7B3A] text-white hover:bg-[#4F5D2A]"
+                className="w-full bg-[#6B7B3A] py-3 text-white hover:bg-[#4F5D2A]"
               >
                 {upgrading ? (
                   <>

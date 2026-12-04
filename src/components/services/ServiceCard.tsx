@@ -36,10 +36,10 @@ export function ServiceCard({ service }: ServiceCardProps) {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover transition duration-500 group-hover:scale-105"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#4F5D2A] shadow-xs backdrop-blur-xs">
+        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-[#4F5D2A] shadow-xs backdrop-blur-xs">
           {service.category}
         </span>
-        <span className="absolute right-3 top-3 rounded-full bg-[#2B2F1E]/85 px-3 py-1 text-xs font-semibold text-[#FAF8F1] backdrop-blur-xs">
+        <span className="absolute right-3 top-3 rounded-full bg-[#2B2F1E]/85 px-3.5 py-1 text-sm font-semibold text-[#FAF8F1] backdrop-blur-xs">
           {formatCurrency(service.price)}
         </span>
       </div>
@@ -51,23 +51,23 @@ export function ServiceCard({ service }: ServiceCardProps) {
           </h3>
         </div>
 
-        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#6B6F5E]">
-          <MapPin className="size-3.5 shrink-0 text-[#6B7B3A]" aria-hidden="true" />
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#6B6F5E]">
+          <MapPin className="size-4 shrink-0 text-[#6B7B3A]" aria-hidden="true" />
           <span className="truncate">{service.location}</span>
         </p>
 
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#E3E5D3]/70 pt-3">
           <div className="flex min-w-0 items-center gap-2">
-            <Avatar className="size-7 border border-[#E3E5D3]">
+            <Avatar className="size-8 border border-[#E3E5D3]">
               <AvatarImage
                 src={service.vendor?.image || undefined}
                 alt={vendorDisplay}
               />
-              <AvatarFallback className="bg-[#EEF1E1] text-[10px] font-semibold text-[#4F5D2A]">
+              <AvatarFallback className="bg-[#EEF1E1] text-xs font-semibold text-[#4F5D2A]">
                 {getInitials(vendorDisplay)}
               </AvatarFallback>
             </Avatar>
-            <span className="truncate text-xs font-medium text-[#2B2F1E]">
+            <span className="truncate text-sm font-medium text-[#2B2F1E]">
               {vendorDisplay}
             </span>
           </div>
@@ -88,3 +88,4 @@ export function ServiceCard({ service }: ServiceCardProps) {
     </article>
   );
 }
+

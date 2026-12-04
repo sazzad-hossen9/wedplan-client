@@ -181,13 +181,13 @@ export function AdminTransactionsClient() {
               {transactions.map((tx) => (
                 <TableRow key={tx._id}>
                   <TableCell>
-                    <div className="min-w-40">
+                    <div className="min-w-0">
                       <p className="font-medium text-[#2B2F1E]">
                         {tx.vendor?.businessName ||
                           tx.vendor?.name ||
                           "Vendor"}
                       </p>
-                      <p className="text-xs text-[#6B6F5E]">
+                      <p className="break-all text-xs text-[#6B6F5E]">
                         {tx.vendor?.email || tx.vendorId}
                       </p>
                     </div>

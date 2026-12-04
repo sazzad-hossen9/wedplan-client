@@ -28,7 +28,7 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${style}`}
+      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold capitalize ${style}`}
     >
       {text}
     </span>
@@ -37,9 +37,10 @@ export function StatusBadge({
 
 export function PremiumBadge({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A96A]/20 border border-[#C8A96A]/50 px-2.5 py-0.5 text-xs font-semibold text-[#7A5E24]">
-      <Crown className="size-3 text-[#B68E3F]" aria-hidden="true" />
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A96A]/20 border border-[#C8A96A]/50 px-3 py-1 text-xs font-semibold text-[#7A5E24]">
+      <Crown className="size-3.5 text-[#B68E3F]" aria-hidden="true" />
       {compact ? "Premium" : "Premium Vendor"}
     </span>
   );
 }
+

@@ -27,11 +27,11 @@ export function StatCard({
     <div className="rounded-2xl border border-[#E3E5D3] bg-white p-5 shadow-xs">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-[#6B6F5E]">{label}</p>
-          <p className="mt-2 font-serif text-2xl font-semibold text-[#2B2F1E] sm:text-3xl">
+          <p className="text-sm font-medium text-[#6B6F5E]">{label}</p>
+          <p className="mt-2 font-serif text-3xl font-semibold text-[#2B2F1E]">
             {value}
           </p>
-          {hint && <p className="mt-1 text-xs text-[#6B6F5E]">{hint}</p>}
+          {hint && <p className="mt-1 text-sm text-[#6B6F5E]">{hint}</p>}
         </div>
         <div
           className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${ACCENT_MAP[accent]}`}

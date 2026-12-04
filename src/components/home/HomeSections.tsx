@@ -105,7 +105,7 @@ export function HomeSections({
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button
                 size="lg"
-                className="h-11 rounded-xl bg-[#6B7B3A] px-6 text-sm font-medium text-white shadow-xs hover:bg-[#4F5D2A]"
+                className="rounded-xl bg-[#6B7B3A] px-7 py-3.5 text-base font-medium text-white shadow-xs hover:bg-[#4F5D2A]"
                 render={<Link href="/services" />}
                 nativeButton={false}
               >
@@ -115,7 +115,7 @@ export function HomeSections({
               <Button
                 size="lg"
                 variant="outline"
-                className="h-11 rounded-xl border-[#6B7B3A]/35 bg-white/80 px-5 text-sm font-medium text-[#4F5D2A] hover:bg-[#EEF1E1]"
+                className="rounded-xl border-[#6B7B3A]/35 bg-white/80 px-6 py-3.5 text-base font-medium text-[#4F5D2A] hover:bg-[#EEF1E1]"
                 render={<Link href="/sign-up" />}
                 nativeButton={false}
               >
@@ -365,3 +365,4 @@ export function HomeSections({
     </MotionConfig>
   );
 }
+
