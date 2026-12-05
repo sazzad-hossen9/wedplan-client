@@ -11,7 +11,21 @@ const globalForMongo = globalThis as unknown as {
 function getMongoClient() {
   if (!globalForMongo.__wedplanMongoClient) {
     const uri = process.env.DB_URI || "mongodb://127.0.0.1:27017/wedplan";
-    globalForMongo.__wedplanMongoClient = new MongoClient(uri);
+    const mongoClient = new MongoClient(uri, {
+      maxPoolSize: 5,
+      minPoolSize: 0,
+      maxIdleTimeMS: 10000,
+      serverSelectionTimeoutMS: 10000,
+      socketTimeoutMS: 20000,
+      retryReads: true,
+      retryWrites: true,
+    });
+    mongoClient.on("topologyClosed", () => {
+      if (globalForMongo.__wedplanMongoClient === mongoClient) {
+        delete globalForMongo.__wedplanMongoClient;
+      }
+    });
+    globalForMongo.__wedplanMongoClient = mongoClient;
   }
   return globalForMongo.__wedplanMongoClient;
 }
@@ -127,7 +141,7 @@ export const auth = betterAuth({
     cookieCache: {
       enabled: true,
       strategy: "jwt",
-      maxAge: 5 * 60, // 5 minutes
+      maxAge: 60, // 1 minute
     },
   },
 });

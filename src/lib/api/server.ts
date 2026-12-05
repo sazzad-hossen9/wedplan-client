@@ -6,13 +6,35 @@ import type { ApiResponse, ServiceItem, TTestimonial, UserRole } from "@/types";
 import { API_BASE_URL } from "./config";
 
 export async function getServerSession() {
+  const reqHeaders = await headers();
   try {
     return await auth.api.getSession({
-      headers: await headers(),
-      query: { disableCookieCache: true },
+      headers: reqHeaders,
     });
-  } catch {
-    return null;
+  } catch (err) {
+    console.error("[getServerSession] Direct auth check failed, trying fallback:", err);
+    // Fallback via our own Better Auth route handler in case a serverless MongoClient topology closed
+    const cookie = reqHeaders.get("cookie");
+    if (!cookie) return null;
+
+    const host = reqHeaders.get("x-forwarded-host") || reqHeaders.get("host");
+    const proto = reqHeaders.get("x-forwarded-proto") || "https";
+    const origin =
+      process.env.BETTER_AUTH_URL?.replace(/\/+$/, "") ||
+      (host ? `${proto}://${host}` : "");
+    if (!origin) return null;
+
+    try {
+      const res = await fetch(`${origin}/api/auth/get-session`, {
+        headers: { cookie },
+        cache: "no-store",
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data?.user ? data : null;
+    } catch {
+      return null;
+    }
   }
 }
 
